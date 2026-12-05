@@ -1,0 +1,1 @@
+{"endpoint":"announcement/read","entries":[{"sig":"operation_announcement_id=2843","keySig":"operation_announcement_id=2843","method":"POST","request":{"operation_announcement_id":2843},"response":{"result":[]}},{"sig":"operation_announcement_id=2844","keySig":"operation_announcement_id=2844","method":"POST","request":{"operation_announcement_id":2844},"response":{"result":[]}}]}

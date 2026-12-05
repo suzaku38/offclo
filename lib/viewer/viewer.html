@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キャラビューア</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5f6b7a; --line: #dde1e8;
+    --accent: #2563eb; --accent-text: #ffffff; --danger: #b42318; --sel: #e6eefc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12151b; --card: #1b2029; --text: #e7eaf0; --muted: #98a2b3; --line: #2d3442; --accent: #5b8def; --accent-text: #0b1020; --danger: #f97066; --sel: #263250; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header h1 { font-size: 1.05rem; margin: 0; }
+  header a { color: var(--accent); text-decoration: none; font-size: .9rem; }
+  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px 1fr; }
+  aside { border-right: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; min-height: 0; }
+  .filters { padding: 10px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+  .filters .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  input[type=search], select, input[type=number] { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); min-width: 0; }
+  input[type=search] { width: 100%; }
+  #list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; flex: 1; }
+  #list li { padding: 7px 12px; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+  #list li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  #list li:hover { background: var(--sel); }
+  #list li.active { background: var(--sel); font-weight: 600; }
+  #list .meta { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  #list li.chr { flex-direction: column; gap: 0; }
+  #list li.chr > span:first-child { white-space: normal; overflow: visible; }
+  #list li.chr .meta { white-space: normal; }
+  #count { padding: 6px 12px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .toolbar label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .88rem; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); padding: 6px 12px; cursor: pointer; background: var(--card); color: var(--text); }
+  button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button:disabled { opacity: .45; cursor: default; }
+  .stage { flex: 1; min-height: 0; position: relative; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  canvas.drag { cursor: grabbing; }
+  #info { padding: 8px 14px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); background: var(--card); min-height: 2.4em; }
+  #info.error { color: var(--danger); }
+  #title { font-weight: 600; margin-right: 4px; }
+  .stepper { display: inline-flex; gap: 4px; margin-left: -8px; }
+  .stepper button { padding: 6px 9px; line-height: 1; min-width: 34px; }
+  [hidden] { display: none !important; }
+  .tabs { display: inline-flex; gap: 4px; margin-left: 8px; }
+  .tabs button { padding: 5px 14px; }
+  #imgStage { overflow: hidden; cursor: grab; touch-action: none; background: #2b2f3a; }
+  #imgStage.drag { cursor: grabbing; }
+  #img { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; image-rendering: auto; }
+  #imgMsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #cfd6e4; font-size: .95rem; pointer-events: none; text-align: center; padding: 20px; }
+  #progress { width: 160px; height: 10px; }
+  #detail { position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 92%); overflow: auto; background: var(--card); border-left: 1px solid var(--line); padding: 12px 14px 20px; z-index: 5; box-shadow: -6px 0 18px #0003; }
+  #detail h2 { font-size: 1.05rem; margin: 0 0 2px; }
+  #detail h3 { font-size: .9rem; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  #detail .sub { color: var(--muted); font-size: .85rem; }
+  #detail dl { display: grid; grid-template-columns: 6.5em 1fr; gap: 2px 8px; margin: 6px 0; font-size: .88rem; }
+  #detail dt { color: var(--muted); } #detail dd { margin: 0; }
+  #detail table { border-collapse: collapse; font-size: .88rem; width: 100%; }
+  #detail td, #detail th { padding: 2px 6px; border-bottom: 1px solid var(--line); text-align: right; } #detail th { text-align: left; font-weight: 500; color: var(--muted); }
+  #detail .skill { margin: 8px 0; } #detail .skill b { display: block; }
+  #detail .skill .k { color: var(--accent); font-size: .78rem; margin-right: 6px; font-weight: 400; }
+  #detail .skill p { margin: 2px 0 2px 0; font-size: .85rem; white-space: pre-wrap; }
+  #detail .skill p .lv { color: var(--muted); margin-right: 4px; }
+  #detail .prof { font-size: .88rem; margin: 6px 0; white-space: pre-wrap; }
+  #detail .prof small { display: block; color: var(--muted); }
+  #detail .close { position: absolute; top: 8px; right: 10px; }
+  #detail .calc { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; font-size: .85rem; }
+  #detail .calc input[type=number] { width: 5.5em; }
+  #titleStage { display: flex; align-items: center; justify-content: center; background: #111; overflow: hidden; }
+  #titleStage canvas { position: static; width: auto; height: auto; cursor: default; }
+  #titleNote { color: var(--muted); font-size: .85rem; white-space: pre-wrap; flex-basis: 100%; }
+  #titleLayers { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+  #titleLayers label { display: inline-flex; gap: 4px; align-items: center; color: var(--text); }
+  #logoStage { overflow: auto; padding: 14px; background: var(--bg); }
+  #logoGrid { --logobg: #2b2f3a; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .logoCard { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; }
+  .logoCard:hover { border-color: var(--accent); }
+  .logoCard .pic { background: var(--logobg); display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 1; padding: 6px; }
+  .logoCard .pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .logoCard .cap { padding: 6px 10px 8px; font-size: .8rem; color: var(--muted); }
+  .logoCard .cap b { display: block; color: var(--text); font-weight: 600; word-break: break-all; }
+  #logoView { --logobg: #2b2f3a; position: fixed; inset: 0; z-index: 20; background: var(--logobg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: zoom-out; padding: 16px; }
+  #logoView img { max-width: 94vw; max-height: 82vh; object-fit: contain; }
+  #logoView .cap { color: #fff; background: #0008; padding: 4px 12px; border-radius: 8px; font-size: .9rem; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; grid-template-rows: 220px 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>キャラビューア</h1>
+  <a href="/admin/">← 管理ページ</a>
+  <nav class="tabs"><button id="tabChars" class="on">キャラ</button><button id="tabStill">CG</button><button id="tabBack">背景</button><button id="tabTitle">タイトル</button><button id="tabLogo">ロゴ</button></nav>
+  <span style="color:var(--muted);font-size:.85rem">このPCからだけ使えます</span>
+</header>
+<div class="layout">
+  <aside>
+    <div class="filters">
+      <input id="q" type="search" placeholder="名前 または ID で検索">
+      <div class="row" id="charFilters">
+        <select id="fKind"><option value="usable">入手できるキャラ</option><option value="main">メインのみ</option><option value="support">サポートのみ</option><option value="other">敵・NPCなど</option><option value="all">すべて</option></select>
+        <select id="fRarity"><option value="">レアリティ: すべて</option><option>MSSR</option><option>SSR</option><option>SR</option><option>R</option></select>
+      </div>
+      <div class="row" id="logoFilters" hidden>
+        <select id="fLogoKind"><option value="">種類: すべて</option><option value="event">イベント</option><option value="title">タイトル画面</option><option value="other">その他</option></select>
+        <select id="fLogoBg"><option value="#2b2f3a">背景: 暗い</option><option value="#ffffff">背景: 白</option><option value="#8a8f98">背景: グレー</option><option value="#00b140">背景: 緑</option></select>
+      </div>
+      <div class="row" id="titleFilters" hidden>
+        <select id="fTitleKind"><option value="">種類: すべて</option><option value="event">イベント</option><option value="anniversary">周年</option><option value="other">その他</option></select>
+      </div>
+    </div>
+    <ul id="list"></ul>
+    <div id="count"></div>
+  </aside>
+  <main>
+    <div class="toolbar" id="spineBar">
+      <span id="title">キャラを選んでください</span>
+      <span><button id="bStanding" disabled>立ち絵</button> <button id="bSd" disabled>SD</button> <button id="bDetail" disabled title="マスターデータにある、能力値・スキル・伝聞録などを表示">性能・伝聞録</button></span>
+      <label>アニメーション <select id="anim" disabled></select></label>
+      <span class="stepper"><button id="animPrev" title="前のアニメーション(↑ キー)" aria-label="前のアニメーション" disabled>▲</button><button id="animNext" title="次のアニメーション(↓ キー)" aria-label="次のアニメーション" disabled>▼</button></span>
+      <label id="decoWrap" style="display:none">装飾パターン <select id="deco"></select></label>
+      <label><input id="loop" type="checkbox" checked> ループ</label>
+      <label>速度 <input id="speed" type="range" min="0.1" max="2" step="0.1" value="1" style="width:90px"></label>
+      <button id="bPause">一時停止</button>
+      <label>背景 <select id="bg"><option value="#2b2f3a">暗い</option><option value="#ffffff">白</option><option value="#8a8f98">グレー</option><option value="#00b140">緑</option><option value="#ff00ff">マゼンタ</option></select></label>
+      <label title="このゲームのテクスチャは乗算済みアルファなので、通常はオン。頬や縁が暗く見えるときはオンになっているか確認する"><input id="pma" type="checkbox" checked> 乗算済みアルファ</label>
+      <button id="bReset">表示をリセット</button>
+      <button id="bSave">PNG保存</button>
+    </div>
+    <div class="toolbar" id="imgBar" hidden>
+      <span id="imgTitle" style="font-weight:600">画像を選んでください</span>
+      <span class="stepper"><button id="imgPrev" title="前の画像(↑ キー)" aria-label="前の画像" disabled>▲</button><button id="imgNext" title="次の画像(↓ キー)" aria-label="次の画像" disabled>▼</button></span>
+      <button id="imgFit">全体表示</button>
+      <button id="imgActual">等倍</button>
+      <a id="imgSave" download style="text-decoration:none"><button type="button" id="imgSaveBtn" disabled>PNG保存</button></a>
+      <span style="flex:1"></span>
+      <button id="convAll" title="この種類を、すべてPNGに変換して保存しておく(以後は、待ち時間なしで開ける)">すべて変換</button>
+      <progress id="progress" value="0" max="1" hidden></progress>
+      <span id="progressText" style="color:var(--muted);font-size:.85rem"></span>
+    </div>
+    <div class="toolbar" id="titleBar" hidden>
+      <span id="titleName" style="font-weight:600">タイトルを選んでください</span>
+      <span id="titleLayers"></span>
+      <label>速度 <input id="titleSpeed" type="range" min="0.1" max="2" step="0.1" value="1" style="width:90px"></label>
+      <label title="アニメーションの、どの時点かを選ぶ(動かすと、一時停止になる)">時間 <input id="titleTime" type="range" min="0" max="1" step="0.005" value="0" style="width:120px"></label>
+      <button id="titlePause">一時停止</button>
+      <label title="このゲームのテクスチャは乗算済みアルファなので、通常はオン"><input id="titlePma" type="checkbox" checked> 乗算済みアルファ</label>
+      <button id="titleSave">PNG保存</button>
+      <label>BGM <select id="titleBgm" style="max-width:230px"></select></label>
+      <button id="titleBgmToggle">BGM: オン</button>
+      <label>音量 <input id="titleVol" type="range" min="0" max="1" step="0.05" value="0.5" style="width:80px"></label>
+      <label title="タイトル画面のロゴを重ねる。配置は、クライアントの UITitlePage から読み取ったもの。どちらが実機で使われるかは、プレハブからは分からない">ロゴ <select id="titleLogoMode"><option value="">なし</option><option value="2nd" selected>2nd(下・中央)</option><option value="1st">1st(左上)</option></select></label>
+      <label title="タイトルに重ねるロゴの種類。自動: 対応するイベントのロゴがあればそれ、なければゲームのロゴ。対応づけは、ID ではなく、イベント名で行う">ロゴの種類 <select id="titleLogoSrc"><option value="auto">自動</option><option value="game">ゲームのロゴ</option><option value="event">イベントのロゴ</option></select></label>
+      <label>イベントのロゴ <select id="titleEventLogo" style="max-width:250px"></select></label>
+      <label title="ロゴの拡大率に掛ける倍率。プレハブの拡大は 0.7、サーバーの logo_scale は 0.65(掛かり方は不明)">ロゴ倍率 <input id="titleLogoScale" type="number" min="0.1" max="3" step="0.05" value="1" style="width:4.5em"></label>
+      <label title="実機では、背景のプレハブは、画面の中心から (0, -35) の位置に置かれる(上端に 35px の、空きができる)"><input id="titleBgShift" type="checkbox"> 背景を実機の位置に(−35px)</label>
+      <label title="背景・Spine の表示倍率(ロゴには掛けない)。1 より小さいと、引いて、広い範囲が見える。公式配布の画像は、ゲーム画面より、約 0.84 倍に引いた範囲だった(mo_event17_03 で測った値)">表示倍率 <input id="titleZoom" type="number" min="0.3" max="3" step="0.01" value="1" style="width:4.8em"></label>
+      <label title="倍率を変えるときに、動かない点(画面の左上が 0,0、1280x720)。既定は、画面の中心">固定点 <input id="titleFx" type="number" step="10" value="640" style="width:4.5em"> , <input id="titleFy" type="number" step="10" value="360" style="width:4.5em"></label>
+      <button id="titleZoomPreset" title="mo_event17_03 の公式配布と、ゲーム画面を比べて測った値: 倍率 0.8415、固定点 (199, 402)。ほかのタイトルにも、同じ値が合うかは未確認">公式配布の見え方(測定値)</button>
+      <button id="titleZoomReset">倍率を戻す</button>
+      <span id="titleBgmNote" style="color:var(--danger);font-size:.85rem"></span>
+      <div id="titleNote"></div>
+    </div>
+    <div class="stage" id="spineStage"><canvas id="c"></canvas><div id="detail" hidden></div></div>
+    <div class="stage" id="logoStage" hidden><div id="logoGrid"></div></div>
+    <div id="logoView" hidden></div>
+    <div class="stage" id="titleStage" hidden><canvas id="tc"></canvas></div>
+    <div class="stage" id="imgStage" hidden><img id="img" alt=""><div id="imgMsg">左の一覧から選んでください</div></div>
+    <div id="info">左の一覧からキャラを選ぶと、必要なデータを取り出して表示します(初回は数秒かかります)。ホイールで拡大・縮小、ドラッグで移動できます。</div>
+  </main>
+</div>
+<script src="/admin/viewer/spine.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const canvas = $('#c');
+  const ctx = new spine.webgl.ManagedWebGLRenderingContext(canvas, { alpha: false, preserveDrawingBuffer: true });
+  const gl = ctx.gl;
+  const renderer = new spine.webgl.SceneRenderer(canvas, ctx);
+
+  const LABEL = {
+    st_01_standard: '標準', st_02_normal: '通常', st_03_smile: '笑顔', st_04_anger: '怒り', st_05_sad: '悲しみ', st_06_shy: '照れ',
+    st_07_surprise: '驚き', st_08_stop: '停止', sd_01_idle: '待機', sd_02_move: '移動', sd_03_enchant: '付与', sd_04_freeze: '凍結',
+    sd_05_win: '勝利', sd_06_dead: '戦闘不能', sd_07_charge: '突撃', sd_08_short_shot_attack: '近距離・射撃攻撃', sd_09_short_hit_attack: '近距離・打撃攻撃',
+    sd_10_long_shot_attack: '遠距離・射撃攻撃', sd_11_long_hit_attack: '遠距離・打撃攻撃', sd_12_long_shot_skill: '遠距離・射撃スキル', sd_13_long_hit_skill: '遠距離・打撃スキル'
+  };
+  const labelOf = (n) => LABEL[n] ? `${LABEL[n]} (${n})` : /^st_\d+_sp/.test(n) ? `特殊 (${n})` : n;
+
+  let chars = [];
+  let current = null;       // Selected character
+  let part = 'standing';
+  let model = null;         // { data, skeleton, state, bounds, expression }
+  let paused = false;
+  let view = { x: 0, y: 0, scale: 1 };
+  let token = 0;            // Avoid loading races
+  const viewMod = { z: 1, oy: 0 }; // Adjust the initial view with ?z=&oy= in the URL (for testing)
+
+  const info = (msg, error) => { const el = $('#info'); el.textContent = msg; el.className = error ? 'error' : ''; };
+
+  // ---------- list ----------
+  function visible() {
+    const q = $('#q').value.trim().toLowerCase();
+    const kind = $('#fKind').value;
+    const rarity = $('#fRarity').value;
+    return chars.filter((c) => {
+      if (kind === 'usable' && c.kind === 'other') return false;
+      if (kind === 'main' && c.kind !== 'main') return false;
+      if (kind === 'support' && c.kind !== 'support') return false;
+      if (kind === 'other' && c.kind !== 'other') return false;
+      if (rarity && c.rarity !== rarity) return false;
+      if (q && !((c.name + ' ' + c.variant + ' ' + c.attr + ' ' + c.force + ' ' + c.soldier + ' v' + c.version).toLowerCase().includes(q) || c.id.toLowerCase().includes(q))) return false;
+      return c.standing || c.sd;
+    });
+  }
+  function renderCharList() {
+    const list = visible();
+    const ul = $('#list');
+    ul.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const c of list) {
+      const li = document.createElement('li');
+      li.dataset.id = c.id;
+      li.className = 'chr' + (current && current.id === c.id ? ' active' : '');
+      const kind = c.kind === 'main' ? 'メイン' : c.kind === 'support' ? 'サポート' : '';
+      li.innerHTML = '<span></span><span class="meta"></span>';
+      li.firstChild.textContent = c.name + (c.variant ? ' 【' + c.variant + '】' : '');
+      li.lastChild.textContent = [c.rarity, kind, c.attr, c.soldier, c.version ? 'v' + c.version : ''].filter(Boolean).join(' ');
+      li.title = c.name + (c.variant ? ' 【' + c.variant + '】' : '') + '\n' + c.id + (c.force ? ' / ' + c.force : '');
+      li.addEventListener('click', () => choose(c));
+      frag.appendChild(li);
+    }
+    ul.appendChild(frag);
+    $('#count').textContent = list.length + ' 体(全 ' + chars.length + ' 体のアセット)';
+  }
+
+  // ---------- loading ----------
+  async function choose(c) {
+    current = c;
+    renderList();
+    $('#title').textContent = `${c.name}${c.variant ? ' 【' + c.variant + '】' : ''} (${c.id})`;
+    $('#bDetail').disabled = false;
+    if (!$('#detail').hidden) showDetail(c);
+    $('#bStanding').disabled = !c.standing;
+    $('#bSd').disabled = !c.sd;
+    part = c.standing ? 'standing' : 'sd';
+    await loadModel();
+  }
+
+  function waitAssets(am) {
+    return new Promise((resolve, reject) => {
+      const t = setInterval(() => {
+        if (am.hasErrors()) { clearInterval(t); reject(new Error('ファイルを読み込めません: ' + JSON.stringify(am.getErrors()))); }
+        else if (am.isLoadingComplete()) { clearInterval(t); resolve(); }
+      }, 30);
+    });
+  }
+
+  async function loadModel() {
+    const my = ++token;
+    const c = current;
+    model = null;
+    $('#anim').disabled = true;
+    $('#animPrev').disabled = $('#animNext').disabled = true;
+    $('#anim').innerHTML = '';
+    $('#decoWrap').style.display = 'none';
+    $('#bStanding').classList.toggle('on', part === 'standing');
+    $('#bSd').classList.toggle('on', part === 'sd');
+    try {
+      if (!c.extracted) {
+        info('アセットバンドルから Spine のデータを取り出しています…');
+        const r = await fetch('/admin/api/viewer/extract/' + c.folder, { method: 'POST' });
+        const j = await r.json();
+        if (!j.ok) throw new Error('取り出しに失敗しました: ' + (j.message || r.status));
+        c.extracted = true;
+      }
+      if (my !== token) return;
+      info('読み込み中…');
+      const dir = `/admin/viewer-data/${c.folder}/`;
+      const manifest = await (await fetch(dir + 'manifest.json')).json();
+      const files = manifest.filter((f) => f.startsWith(`${c.folder}/${part}/`)).map((f) => f.split('/').pop());
+      const skel = files.find((f) => f.endsWith('.skel'));
+      const atlasName = files.find((f) => f.endsWith('.atlas'));
+      if (!skel || !atlasName) throw new Error('このキャラには、その種類(' + (part === 'standing' ? '立ち絵' : 'SD') + ')のデータがありません');
+      const base = `${dir}${part}/`;
+      const am = new spine.webgl.AssetManager(ctx, base);
+      am.loadBinary(skel);
+      am.loadText(atlasName);
+      await waitAssets(am);
+      const atlasText = am.get(atlasName);
+      atlasText.split(/\r?\n/).map((l) => l.trim()).filter((l) => /\.(png|jpg)$/i.test(l)).forEach((p) => am.loadTexture(p));
+      await waitAssets(am);
+      if (my !== token) return;
+      const atlas = new spine.TextureAtlas(atlasText, (p) => am.get(p));
+      const find = atlas.findRegion.bind(atlas);
+      atlas.findRegion = (n) => find(n) || find(String(n).trim()); // Workaround for regions whose names end with whitespace
+      const bin = new spine.SkeletonBinary(new spine.AtlasAttachmentLoader(atlas));
+      bin.scale = 1;
+      const data = bin.readSkeletonData(am.get(skel));
+      const skeleton = new spine.Skeleton(data);
+      const state = new spine.AnimationState(new spine.AnimationStateData(data));
+      let expression = null;
+      if (part === 'standing') {
+        try { expression = await (await fetch(dir + 'expression.json')).json(); } catch (e) { /* some characters have no expression data */ }
+      }
+      model = { data, skeleton, state, expression, name: skel };
+      // Animation list
+      const sel = $('#anim');
+      data.animations.forEach((a) => { const o = document.createElement('option'); o.value = a.name; o.textContent = labelOf(a.name); sel.appendChild(o); });
+      sel.disabled = data.animations.length === 0;
+      $('#animPrev').disabled = $('#animNext').disabled = sel.disabled;
+      const first = data.animations.find((a) => /_01_/.test(a.name)) || data.animations[0];
+      if (first) { sel.value = first.name; play(first.name); }
+      // Decoration patterns
+      const list = expression && expression.data && expression.data.decorationInfoList;
+      if (list && list.length) {
+        const d = $('#deco');
+        d.innerHTML = '<option value="">(アニメーションのまま)</option>';
+        list.forEach((p, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = 'パターン ' + p.decorationPatternType; d.appendChild(o); });
+        $('#decoWrap').style.display = '';
+      }
+      fit();
+      info(`Spine ${data.version} / ボーン ${data.bones.length} / アニメーション ${data.animations.length} / ${part === 'standing' ? '立ち絵' : 'SD'}。ホイールで拡大・縮小、ドラッグで移動できます。`);
+    } catch (e) {
+      info(e.message, true);
+    }
+  }
+
+  function play(name) {
+    if (!model) return;
+    model.state.setAnimation(0, name, $('#loop').checked);
+    model.skeleton.setToSetupPose();
+  }
+
+  // ---------- decoration patterns ----------
+  // Stored names sometimes have broken Japanese characters due to encoding. Search treating non-ASCII parts as matching any number of characters
+  function findAttachment(skeleton, slotIndex, wanted) {
+    const slotAtts = skeleton.data.defaultSkin.attachments[slotIndex] || {};
+    if (wanted in slotAtts) return wanted;
+    const pat = new RegExp('^' + wanted.split(/([^\x20-\x7e]+)/).map((part, i) => (i % 2 ? '.{1,3}' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$');
+    return Object.keys(slotAtts).find((k) => pat.test(k)) || null;
+  }
+  function applyDecoration() {
+    if (!model || !model.expression) return;
+    const idx = $('#deco').value;
+    if (idx === '') return;
+    const pattern = model.expression.data.decorationInfoList[Number(idx)];
+    if (!pattern) return;
+    const { skeleton } = model;
+    for (const s of pattern.slotInfoArray) {
+      const slot = skeleton.findSlot(s.slotName);
+      if (!slot) continue;
+      if (!s.enabled || !s.activeAttachmentName) { slot.setAttachment(null); continue; }
+      const name = findAttachment(skeleton, slot.data.index, s.activeAttachmentName);
+      slot.setAttachment(name ? skeleton.getAttachment(slot.data.index, name) : null);
+    }
+  }
+
+  // ---------- display ----------
+  function fit() {
+    if (!model) return;
+    const d = model.data;
+    const w = d.width || 1000, h = d.height || 1000;
+    view.x = d.x + w / 2;
+    view.y = d.y + h / 2;
+    view.scale = Math.min(canvas.width / (w * 1.15), canvas.height / (h * 1.15)) * viewMod.z;
+    view.y += viewMod.oy * h;
+  }
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+    const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; fit(); }
+  }
+  const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16) / 255);
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    resize();
+    const bg = hex($('#bg').value);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(bg[0], bg[1], bg[2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (model) {
+      const speed = Number($('#speed').value);
+      if (!paused) model.state.update(dt * speed);
+      model.state.apply(model.skeleton);
+      applyDecoration();
+      model.skeleton.updateWorldTransform();
+      const cam = renderer.camera;
+      cam.position.x = view.x;
+      cam.position.y = view.y;
+      cam.zoom = 1 / view.scale;
+      cam.setViewport(canvas.width, canvas.height);
+      cam.update();
+      renderer.begin();
+      renderer.drawSkeleton(model.skeleton, $('#pma').checked);
+      renderer.end();
+    }
+    if (mode === 'title' && tctx) titleFrame(dt);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- controls ----------
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    view.scale *= e.deltaY < 0 ? 1.1 : 1 / 1.1;
+  }, { passive: false });
+  let drag = null;
+  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dpr = window.devicePixelRatio || 1;
+    view.x -= (e.clientX - drag.x) * dpr / view.scale;
+    view.y += (e.clientY - drag.y) * dpr / view.scale;
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  const end = () => { drag = null; canvas.classList.remove('drag'); };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+
+  function stepAnim(delta) {
+    const sel = $('#anim');
+    const n = sel.options.length;
+    if (sel.disabled || n === 0) return;
+    sel.selectedIndex = (sel.selectedIndex + delta + n) % n;
+    play(sel.value);
+  }
+  $('#animPrev').addEventListener('click', () => stepAnim(-1));
+  $('#animNext').addEventListener('click', () => stepAnim(1));
+  // Keyboard: ↑↓ to switch (does nothing while typing in the search box etc. Dropdowns keep their standard behavior)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    e.preventDefault();
+    if (mode === 'chars') stepAnim(e.key === 'ArrowUp' ? -1 : 1); else stepImage(e.key === 'ArrowUp' ? -1 : 1);
+  });
+  $('#anim').addEventListener('change', (e) => play(e.target.value));
+  $('#loop').addEventListener('change', () => { if ($('#anim').value) play($('#anim').value); });
+  $('#bPause').addEventListener('click', (e) => { paused = !paused; e.target.textContent = paused ? '再生' : '一時停止'; });
+  $('#bReset').addEventListener('click', fit);
+  $('#bStanding').addEventListener('click', () => { if (current && current.standing) { part = 'standing'; loadModel(); } });
+  $('#bSd').addEventListener('click', () => { if (current && current.sd) { part = 'sd'; loadModel(); } });
+  $('#bSave').addEventListener('click', () => {
+    if (!model || !current) return;
+    renderer.begin(); renderer.end();
+    canvas.toBlob((b) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = `${current.id}_${part}_${$('#anim').value || 'frame'}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  });
+  ['q', 'fKind', 'fRarity'].forEach((id) => $('#' + id).addEventListener('input', () => renderList()));
+
+  // ================= CG (stills) and backgrounds =================
+  let mode = 'chars';            // 'chars' | 'still' | 'back' | 'title' | 'logo'
+  const images = { still: null, back: null };  // List (fetched when first opened)
+  let imgCur = null;             // Selected image
+  let imgView = { x: 0, y: 0, scale: 1, w: 0, h: 0 };
+  let imgToken = 0;
+  let jobTimer = null;
+  const ROLE = { 'クライマックス用': 'サムネイル', 'ムービー後': 'スチル' };
+
+  function renderList() { if (mode === 'chars') renderCharList(); else if (mode === 'title') renderTitleList(); else if (mode === 'logo') renderLogoGrid(); else renderImageList(); }
+
+  function visibleImages() {
+    const q = $('#q').value.trim().toLowerCase();
+    return (images[mode] || []).filter((x) => !q || x.name.toLowerCase().includes(q) || x.label.toLowerCase().includes(q));
+  }
+  function renderImageList() {
+    const all = images[mode] || [];
+    const list = visibleImages();
+    const ul = $('#list');
+    ul.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const x of list) {
+      const li = document.createElement('li');
+      li.dataset.name = x.name;
+      if (imgCur && imgCur.name === x.name) li.className = 'active';
+      li.innerHTML = '<span></span><span class="meta"></span>';
+      li.firstChild.textContent = x.label || x.name;
+      li.lastChild.textContent = (x.label ? x.name.replace(/^hs_/, '') : '') + (x.extracted ? ' ●' : '');
+      li.title = x.name + (x.role ? '(' + (ROLE[x.role] || x.role) + ')' : '');
+      li.addEventListener('click', () => chooseImage(x));
+      frag.appendChild(li);
+    }
+    ul.appendChild(frag);
+    $('#count').textContent = list.length + ' 枚(全 ' + all.length + ' 枚)。● は変換済み';
+    const active = ul.querySelector('li.active');
+    if (active) active.scrollIntoView({ block: 'nearest' });
+  }
+
+  async function setMode(next) {
+    if (mode === next) return;
+    mode = next;
+    if (mode !== 'title') pauseBgm(); // Stop the BGM when leaving the title tab
+    $('#tabChars').classList.toggle('on', mode === 'chars');
+    $('#tabStill').classList.toggle('on', mode === 'still');
+    $('#tabBack').classList.toggle('on', mode === 'back');
+    $('#tabTitle').classList.toggle('on', mode === 'title');
+    $('#tabLogo').classList.toggle('on', mode === 'logo');
+    $('#logoStage').hidden = $('#logoFilters').hidden = mode !== 'logo';
+    $('#list').hidden = mode === 'logo';
+    $('#charFilters').hidden = mode !== 'chars';
+    $('#spineBar').hidden = $('#spineStage').hidden = mode !== 'chars';
+    $('#imgBar').hidden = $('#imgStage').hidden = mode !== 'still' && mode !== 'back';
+    $('#titleBar').hidden = $('#titleStage').hidden = $('#titleFilters').hidden = mode !== 'title';
+    $('#q').value = '';
+    if (mode === 'logo') {
+      $('#q').placeholder = 'ロゴの名前・イベント名で検索';
+      info('ロゴの一覧です。クリックで、大きく表示します(Esc または、もう一度クリックで閉じる)。');
+      await loadLogos();
+      renderLogoGrid();
+      return;
+    }
+    if (mode === 'title') {
+      $('#q').placeholder = 'タイトル名・イベント名・BGM で検索';
+      info('タイトル画面(背景プレハブ mo_*)です。選ぶと、背景と Spine を取り出して、プレハブの配置どおりに重ねて表示します。');
+      await loadTitles();
+      renderTitleList();
+      if (titleCur) playBgm(); // Resume the BGM stopped while away when coming back (if on)
+      return;
+    }
+    $('#q').placeholder = mode === 'chars' ? '名前 または ID で検索' : (mode === 'still' ? 'キャラ名・ストーリー名・ファイル名で検索' : 'ファイル名で検索');
+    if (mode === 'chars') {
+      info('左の一覧からキャラを選ぶと、必要なデータを取り出して表示します(初回は数秒かかります)。ホイールで拡大・縮小、ドラッグで移動できます。');
+      renderCharList();
+      return;
+    }
+    info(mode === 'still' ? 'ストーリー場面の静止画です。選ぶと、PNGに変換して表示します(初回は1〜2秒かかります)。' : 'ストーリー場面の背景です。選ぶと、PNGに変換して表示します(初回は1〜2秒かかります)。');
+    imgCur = null;
+    $('#img').hidden = true;
+    $('#imgMsg').hidden = false;
+    $('#imgMsg').textContent = '左の一覧から選んでください';
+    $('#imgTitle').textContent = '画像を選んでください';
+    $('#imgPrev').disabled = $('#imgNext').disabled = $('#imgSaveBtn').disabled = true;
+    if (!images[mode]) {
+      $('#count').textContent = '一覧を読み込み中…';
+      try { images[mode] = await (await fetch('/admin/api/viewer/images/' + mode)).json(); } catch (e) { info('一覧を取得できません: ' + e.message, true); return; }
+    }
+    renderImageList();
+    pollJob(true);
+  }
+
+  async function chooseImage(x) {
+    const kind = mode;
+    imgCur = x;
+    const my = ++imgToken;
+    renderImageList();
+    $('#imgTitle').textContent = (x.label ? x.label + '  ' : '') + x.name;
+    $('#imgPrev').disabled = $('#imgNext').disabled = false;
+    $('#imgSaveBtn').disabled = true;
+    $('#imgMsg').hidden = false;
+    $('#imgMsg').textContent = x.extracted ? '読み込み中…' : 'PNGに変換しています…';
+    try {
+      if (!x.extracted) {
+        const r = await fetch('/admin/api/viewer/image/' + kind + '/' + x.name, { method: 'POST' });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.message || ('HTTP ' + r.status));
+        x.extracted = true;
+        if (my === imgToken) renderImageList();
+      }
+      if (my !== imgToken) return;
+      const url = '/admin/viewer-data/adv/' + kind + '/' + x.name + '.png';
+      const img = $('#img');
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('画像を読み込めません')); img.src = url + '?v=' + Date.now(); });
+      if (my !== imgToken) return;
+      img.hidden = false;
+      $('#imgMsg').hidden = true;
+      imgView.w = img.naturalWidth;
+      imgView.h = img.naturalHeight;
+      imgFit();
+      const a = $('#imgSave');
+      a.href = url;
+      a.download = x.name + '.png';
+      $('#imgSaveBtn').disabled = false;
+      info(x.name + '  ' + img.naturalWidth + '×' + img.naturalHeight + (x.role ? '  (' + (ROLE[x.role] || x.role) + ')' : '') + '。ホイールで拡大・縮小、ドラッグで移動できます。');
+    } catch (e) {
+      $('#img').hidden = true;
+      $('#imgMsg').hidden = false;
+      $('#imgMsg').textContent = e.message;
+      info(e.message, true);
+    }
+  }
+
+  // Image position and scale (CSS transform)
+  function applyImg() {
+    $('#img').style.transform = 'translate(' + imgView.x + 'px,' + imgView.y + 'px) scale(' + imgView.scale + ')';
+  }
+  function imgFit() {
+    const st = $('#imgStage');
+    const sw = st.clientWidth, sh = st.clientHeight;
+    if (!imgView.w) return;
+    imgView.scale = Math.min(sw / imgView.w, sh / imgView.h);
+    imgView.x = (sw - imgView.w * imgView.scale) / 2;
+    imgView.y = (sh - imgView.h * imgView.scale) / 2;
+    applyImg();
+  }
+  function imgActual() {
+    const st = $('#imgStage');
+    imgView.scale = 1;
+    imgView.x = (st.clientWidth - imgView.w) / 2;
+    imgView.y = (st.clientHeight - imgView.h) / 2;
+    applyImg();
+  }
+  function stepImage(delta) {
+    const list = visibleImages();
+    if (!list.length) return;
+    const i = imgCur ? list.findIndex((x) => x.name === imgCur.name) : -1;
+    chooseImage(list[(i + delta + list.length) % list.length]);
+  }
+
+  const stage = $('#imgStage');
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (!imgView.w) return;
+    const r = stage.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    const k = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    const ns = Math.min(Math.max(imgView.scale * k, 0.05), 20);
+    const f = ns / imgView.scale;
+    imgView.x = px - (px - imgView.x) * f;   // Zoom in/out around the cursor position
+    imgView.y = py - (py - imgView.y) * f;
+    imgView.scale = ns;
+    applyImg();
+  }, { passive: false });
+  let imgDrag = null;
+  stage.addEventListener('pointerdown', (e) => { imgDrag = { x: e.clientX, y: e.clientY }; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); });
+  stage.addEventListener('pointermove', (e) => { if (!imgDrag) return; imgView.x += e.clientX - imgDrag.x; imgView.y += e.clientY - imgDrag.y; imgDrag = { x: e.clientX, y: e.clientY }; applyImg(); });
+  const imgEnd = () => { imgDrag = null; stage.classList.remove('drag'); };
+  stage.addEventListener('pointerup', imgEnd);
+  stage.addEventListener('pointercancel', imgEnd);
+  window.addEventListener('resize', () => { if (mode !== 'chars' && imgView.w) imgFit(); });
+
+  $('#imgFit').addEventListener('click', imgFit);
+  $('#imgActual').addEventListener('click', imgActual);
+  $('#imgPrev').addEventListener('click', () => stepImage(-1));
+  $('#imgNext').addEventListener('click', () => stepImage(1));
+  $('#tabChars').addEventListener('click', () => setMode('chars'));
+  $('#tabStill').addEventListener('click', () => setMode('still'));
+  $('#tabBack').addEventListener('click', () => setMode('back'));
+  $('#tabTitle').addEventListener('click', () => setMode('title'));
+  $('#tabLogo').addEventListener('click', () => setMode('logo'));
+
+  // Bulk conversion (runs in the background on the server; here we only show progress)
+  async function pollJob(once) {
+    clearTimeout(jobTimer);
+    let job;
+    try { job = await (await fetch('/admin/api/viewer/images-job')).json(); } catch (e) { return; }
+    const bar = $('#progress'), txt = $('#progressText'), btn = $('#convAll');
+    if (job.running) {
+      bar.hidden = false; bar.max = job.total || 1; bar.value = job.done || 0;
+      txt.textContent = (job.kind === 'still' ? 'CG' : '背景') + ' を変換中 ' + job.done + ' / ' + job.total + (job.errors.length ? '(失敗 ' + job.errors.length + ')' : '');
+      btn.disabled = true;
+      jobTimer = setTimeout(() => pollJob(), 1000);
+    } else {
+      bar.hidden = true;
+      btn.disabled = false;
+      if (job.finished) {
+        txt.textContent = '変換が終わりました(' + (job.kind === 'still' ? 'CG' : '背景') + ' ' + job.total + ' 枚' + (job.errors.length ? '、失敗 ' + job.errors.length + ' 枚' : '') + ')';
+        if (images[job.kind]) { try { images[job.kind] = await (await fetch('/admin/api/viewer/images/' + job.kind)).json(); if (mode === job.kind) renderImageList(); } catch (e) { /* updated on next display */ } }
+      } else if (!once) txt.textContent = '';
+    }
+  }
+  $('#convAll').addEventListener('click', async () => {
+    const n = (images[mode] || []).filter((x) => !x.extracted).length;
+    if (!confirm((mode === 'still' ? 'CG' : '背景') + 'の未変換 ' + n + ' 枚を、すべてPNGに変換します。数分〜十数分かかり、保存に、数百MB〜2GB程度の空きが必要です。続けますか?')) return;
+    const r = await fetch('/admin/api/viewer/images/' + mode + '/convert-all', { method: 'POST' });
+    if (!r.ok) { const j = await r.json(); info(j.message || '開始できませんでした', true); }
+    pollJob();
+  });
+
+  // Open directly with ?id=Ch000100101&part=sd&anim=... in the URL (also used for testing)
+  // ---------- stats, skills, chronicles (master data) ----------
+  const RARITY_NAME = { 2: 'R', 3: 'SR', 4: 'SSR', 6: 'MSSR' };
+  const STAT_ROWS = [['Hp', 'HP'], ['PhysicalAttack', '物理攻撃'], ['PhysicalDefence', '物理防御'], ['MagicalAttack', '魔法攻撃'], ['MagicalDefence', '魔法防御'], ['Technique', 'テクニック']];
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let detailLv = 1, detailBr = 0;
+  async function showDetail(c, keepCalc) {
+    const box = $('#detail');
+    if (!c) { box.hidden = true; return; }
+    if (!keepCalc) { detailLv = 1; detailBr = 0; }
+    box.hidden = false;
+    box.innerHTML = '<p class="sub">読み込み中…</p>';
+    let d;
+    try {
+      const r = await fetch(`/admin/api/viewer/character/${encodeURIComponent(c.id)}?level=${detailLv}&break=${detailBr}`);
+      if (!r.ok) { box.innerHTML = '<button class="close" id="dClose">閉じる</button><p class="sub">マスターデータに、このキャラの情報がありません。</p>'; $('#dClose').onclick = () => { box.hidden = true; }; return; }
+      d = await r.json();
+    } catch (e) { box.innerHTML = '<p class="sub">読み込みに失敗しました: ' + esc(e.message) + '</p>'; return; }
+    if (!current || current.id !== c.id) return; // Switched to another character while loading
+    const kind = d.isMain ? 'メイン' : d.isSupport ? 'サポート' : '敵・NPCなど';
+    const unlock = (n) => (n ? `好感度 Lv${n} で解放` : '最初から');
+    let h = '<button class="close" id="dClose">閉じる</button>';
+    h += `<h2>${esc(d.name)}${d.variant ? ' 【' + esc(d.variant) + '】' : ''}</h2>`;
+    h += `<div class="sub">${esc(d.id)} / ${esc(RARITY_NAME[d.rarity] || d.rarity)}${d.specialRarity ? '(特殊)' : ''} ${kind} / 実装 v${esc(d.version)}</div>`;
+    if (d.storyTitle) h += `<div class="sub">最初のストーリー: ${esc(d.storyTitle)}</div>`;
+    h += '<dl>';
+    h += `<dt>所属勢力</dt><dd>${esc(d.force || '-')}</dd><dt>サブ属性</dt><dd>${esc(d.attr.join('・') || '-')}</dd><dt>兵種</dt><dd>${esc(d.soldier || '-')}</dd>`;
+    if (d.supportType) h += `<dt>サポート</dt><dd>${esc(d.supportType)}</dd>`;
+    h += `<dt>移動力 / 射程</dt><dd>${esc(d.moving)} / ${esc(d.range)}</dd></dl>`;
+    if (d.explanation && !/^【仮】/.test(d.explanation)) h += `<div class="prof">${esc(d.explanation)}</div>`;
+    if (d.stats) {
+      h += '<h3>能力値(マスターからの計算値・加算なし)</h3>';
+      h += `<div class="calc">Lv <input type="number" id="dLv" min="1" max="${d.maxLevel}" value="${d.stats.level}"> 限界突破 <select id="dBr">${[0, 1, 2, 3, 4, 5].map((n) => `<option${n === d.stats.breakLimit ? ' selected' : ''}>${n}</option>`).join('')}</select> <button id="dMax">最大</button></div>`;
+      h += '<table><tr><th></th><td>合計</td><td>レベル分</td><td>突破分</td></tr>';
+      for (const [k, label] of STAT_ROWS) h += `<tr><th>${label}</th><td><b>${d.stats.total[k]}</b></td><td>${d.stats.levelPart[k]}</td><td>${d.stats.breakPart[k]}</td></tr>`;
+      h += '</table>';
+    }
+    if (d.skills.length) {
+      h += '<h3>スキル</h3>';
+      for (const s of d.skills) {
+        h += `<div class="skill"><b><span class="k">${esc(s.kind)}</span>${esc(s.name || '(名称なし)')}</b>`;
+        const multi = s.descriptions.length > 1;
+        s.descriptions.forEach((t, i) => { h += `<p>${multi && s.kind !== '初期スキル' ? `<span class="lv">[${i + 1}]</span>` : ''}${esc(t)}</p>`; });
+        h += '</div>';
+      }
+    }
+    if (d.profile.length) {
+      h += '<h3>伝聞録(プロフィール)</h3>';
+      for (const p of d.profile) h += `<div class="prof"><small>${p.index}・${unlock(p.unlock)}</small>${esc(p.text)}</div>`;
+    }
+    if (d.stories.length) {
+      h += '<h3>ストーリー</h3>';
+      for (const s of d.stories) h += `<div class="prof"><small>${unlock(s.unlock)}</small>${esc(s.name)}</div>`;
+    }
+    box.innerHTML = h;
+    box.scrollTop = 0;
+    $('#dClose').onclick = () => { box.hidden = true; $('#bDetail').classList.remove('on'); };
+    if (d.stats) {
+      const reload = () => { detailLv = Math.min(d.maxLevel, Math.max(1, parseInt($('#dLv').value, 10) || 1)); detailBr = parseInt($('#dBr').value, 10) || 0; showDetail(current, true); };
+      $('#dLv').addEventListener('change', reload);
+      $('#dBr').addEventListener('change', reload);
+      $('#dMax').addEventListener('click', () => { detailLv = d.maxLevel; detailBr = 5; showDetail(current, true); });
+    }
+  }
+  $('#bDetail').addEventListener('click', (e) => {
+    if (!current) return;
+    const open = $('#detail').hidden;
+    e.target.classList.toggle('on', open);
+    if (open) showDetail(current); else $('#detail').hidden = true;
+  });
+
+  // ---------- title screen (background prefabs mo_*) ----------
+  // Play the composite prefab (background + Spine layers) on a 1280x720 screen, layered as placed in the prefab.
+  // Background/BGM combinations are shown with their level of evidence (confirmed: real-device get_title_info / estimated: Event.csv / unknown).
+  const tcanvas = $('#tc');
+  let tctx = null, trenderer = null;
+  let titles = null;        // List (from the server)
+  let titleCur = null;      // Selected title
+  let title = null;         // { layout, bg:{texture}, layers:[{L, skeleton, state, visible}] }
+  let titleToken = 0;
+  let titlePaused = false;
+  const TITLE_STATUS = { confirmed: ['確認済み', '実機の get_title_info で、この組み合わせを確認'], estimated: ['推定', 'マスターの Event.csv で、同じイベントの行にある組み合わせ'], unknown: ['不明', 'この背景に結びつくBGMは、手元のデータにありません'] };
+
+  function titleKindLabel(t) { return t.kind === 'event' ? 'イベント' : t.kind === 'anniversary' ? '周年' : 'その他'; }
+  function visibleTitles() {
+    const q = $('#q').value.trim().toLowerCase();
+    const k = $('#fTitleKind').value;
+    return (titles || []).filter((t) => {
+      if (k && t.kind !== k) return false;
+      if (!q) return true;
+      return (t.name + ' ' + t.events.map((e) => e.name + ' ' + e.start).join(' ') + ' ' + (t.pair.bgm || '')).toLowerCase().includes(q);
+    });
+  }
+  function renderTitleList() {
+    const list = visibleTitles();
+    const ul = $('#list');
+    ul.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const t of list) {
+      const li = document.createElement('li');
+      li.className = 'chr' + (titleCur && titleCur.name === t.name ? ' active' : '');
+      li.innerHTML = '<span></span><span class="meta"></span>';
+      li.firstChild.textContent = t.name;
+      const ev = t.events[0];
+      li.lastChild.textContent = [titleKindLabel(t), ev ? ev.name + '(' + ev.start + ')' : '', t.pair.bgm ? t.pair.bgm + ' ' + TITLE_STATUS[t.pair.status][0] : 'BGM 不明', t.extracted ? '●' : ''].filter(Boolean).join(' ');
+      li.addEventListener('click', () => chooseTitle(t));
+      frag.appendChild(li);
+    }
+    ul.appendChild(frag);
+    $('#count').textContent = list.length + ' 件(全 ' + (titles || []).length + ' 件)。● は取り出し済み';
+    const active = ul.querySelector('li.active');
+    if (active) active.scrollIntoView({ block: 'nearest' });
+  }
+  function titleNote(t) {
+    const p = t.pair;
+    const lines = [];
+    lines.push(`BGM: ${p.bgm ? p.bgm + '(' + TITLE_STATUS[p.status][0] + ' — ' + TITLE_STATUS[p.status][1] + ')' : TITLE_STATUS.unknown[0] + ' — ' + TITLE_STATUS.unknown[1]}` + (p.bgm ? (t.bgmFiles[p.bgm] ? '  ※ファイルは、この PC にある(CRI 形式のため、ブラウザでは再生できない)' : '  ※ファイルは、この PC に見つからない') : ''));
+    if (p.status === 'estimated' && t.events.length) lines.push('イベント: ' + t.events.map((e) => `${e.name}(${e.start}〜${e.end}) BGM ${e.bgm || '-'}`).join(' / '));
+    if (t.memory) lines.push(`マイページ背景アイテム: ${t.memory.itemId}(v${t.memory.version})`);
+    if (t.logo) lines.push(`イベントのロゴ: ${t.logo.id}(${LOGO_BASIS[t.logo.basis]}: イベント「${t.logo.eventName}」${t.logo.basis === 'similar' ? '、近さ ' + t.logo.score : ''})` + (t.logo.alternatives && t.logo.alternatives.length ? ` ほか ${t.logo.alternatives.length} 件の候補` : ''));
+    if (t.observed) lines.push(`実機の記録: get_title_info が ${t.observed.count} 回、この背景を返した(logo_scale ${t.observed.logoScale})`);
+    return lines.join('\n');
+  }
+
+  async function chooseTitle(t) {
+    titleCur = t;
+    renderTitleList();
+    $('#titleName').textContent = t.name;
+    $('#titleNote').textContent = titleNote(t);
+    setupTitleBgm(t);
+    setupEventLogoSelect(t);
+    if ($('#titleLogoMode').value) ensureTitleLogos();
+    const my = ++titleToken;
+    title = null;
+    $('#titleLayers').innerHTML = '';
+    try {
+      if (!t.extracted) {
+        info('アセットバンドルから、背景と Spine を取り出しています…');
+        const r = await fetch('/admin/api/viewer/title/' + encodeURIComponent(t.name), { method: 'POST' });
+        const j = await r.json();
+        if (!j.ok) throw new Error('取り出しに失敗しました: ' + (j.message || r.status));
+        t.extracted = true;
+        renderTitleList();
+      }
+      if (my !== titleToken) return;
+      info('読み込み中…');
+      ensureTitleGl();
+      const base = `/admin/viewer-data/title/${encodeURIComponent(t.name)}/`;
+      const layout = await (await fetch(base + 'layout.json')).json();
+      const out = { layout, layers: [] };
+      for (const L of layout.layers) {
+        if (L.kind === 'image' && L.file) {
+          const am = new spine.webgl.AssetManager(tctx, base);
+          am.loadTexture(L.file);
+          await waitAssets(am);
+          out.layers.push({ L, kind: 'image', texture: am.get(L.file), visible: L.active !== false });
+        } else if (L.kind === 'spine' && !L.missing) {
+          const sb = base + L.dir + '/';
+          const am = new spine.webgl.AssetManager(tctx, sb);
+          am.loadBinary(L.skel);
+          am.loadText(L.atlas);
+          await waitAssets(am);
+          const atlasText = am.get(L.atlas);
+          atlasText.split(/\r?\n/).map((l) => l.trim()).filter((l) => /\.(png|jpg)$/i.test(l)).forEach((p) => am.loadTexture(p));
+          await waitAssets(am);
+          // The page size written in the atlas sometimes differs from the extracted texture size (2nd anniversary: says 4096, but the image is 2048).
+          // Spine's player computes UVs from the actual image size, so return the size written in the atlas (same interpretation as Unity).
+          const pageSize = {};
+          { const ls = atlasText.split(/\r?\n/).map((l) => l.trim()); ls.forEach((l, i) => { const m = /^size:\s*(\d+)\s*,\s*(\d+)/.exec(ls[i + 1] || ''); if (/\.(png|jpg)$/i.test(l) && m) pageSize[l] = { w: Number(m[1]), h: Number(m[2]) }; }); }
+          const atlas = new spine.TextureAtlas(atlasText, (p) => {
+            const t = am.get(p), d = pageSize[p], img = t.getImage();
+            if (!d || (img.width === d.w && img.height === d.h)) return t;
+            const t2 = Object.create(t);
+            t2.getImage = () => ({ width: d.w, height: d.h });
+            return t2;
+          });
+          const find = atlas.findRegion.bind(atlas);
+          atlas.findRegion = (n) => find(n) || find(String(n).trim());
+          const bin = new spine.SkeletonBinary(new spine.AtlasAttachmentLoader(atlas));
+          bin.scale = 1; // Skeleton coordinates are used directly as screen pixels (confirmed that the rect size matches the skeleton bounds)
+          const data = bin.readSkeletonData(am.get(L.skel));
+          const skeleton = new spine.Skeleton(data);
+          const state = new spine.AnimationState(new spine.AnimationStateData(data));
+          const anim = (L.startingAnimation && data.findAnimation(L.startingAnimation)) ? L.startingAnimation : (data.animations[0] && data.animations[0].name);
+          if (anim) state.setAnimation(0, anim, L.startingLoop !== false);
+          out.layers.push({ L, kind: 'spine', skeleton, state, data, visible: L.active !== false, anim });
+        }
+      }
+      if (my !== titleToken) return;
+      title = out;
+      const box = $('#titleLayers');
+      out.layers.forEach((ly, i) => {
+        const lab = document.createElement('label');
+        lab.innerHTML = '<input type="checkbox"> <span></span>';
+        lab.firstChild.checked = ly.visible;
+        lab.lastChild.textContent = (ly.kind === 'image' ? '画像: ' : '') + ly.L.name.replace(t.name + '_', '').replace(/^mo_/, '') + (ly.anim ? ` (${ly.anim})` : '');
+        lab.firstChild.addEventListener('change', (e) => { ly.visible = e.target.checked; });
+        box.appendChild(lab);
+      });
+      const warn = layout.warnings && layout.warnings.length ? ' / 警告: ' + layout.warnings.join('; ') : '';
+      const spines = out.layers.filter((x) => x.kind === 'spine');
+      info(`画像 ${out.layers.length - spines.length} 枚 + Spine ${spines.length} 枚(Spine ${spines[0] ? spines[0].data.version : '-'})${warn}`, !!warn);
+    } catch (e) {
+      info(e.message, true);
+    }
+  }
+
+  function titleFrame(dt) {
+    const cw = 1280, ch = 720;
+    const box = $('#titleStage');
+    const r = devicePixelRatio || 1;
+    // Fit the 16:9 frame inside the stage
+    const s = Math.min(box.clientWidth / cw, box.clientHeight / ch);
+    const wcss = Math.max(1, Math.floor(cw * s)), hcss = Math.max(1, Math.floor(ch * s));
+    tcanvas.style.width = wcss + 'px';
+    tcanvas.style.height = hcss + 'px';
+    const pw = Math.floor(wcss * r), ph = Math.floor(hcss * r);
+    if (tcanvas.width !== pw || tcanvas.height !== ph) { tcanvas.width = pw; tcanvas.height = ph; }
+    const g = tctx.gl;
+    g.viewport(0, 0, pw, ph);
+    g.clearColor(0, 0, 0, 1);
+    g.clear(g.COLOR_BUFFER_BIT);
+    if (!title) return;
+    const cam = trenderer.camera;
+    // Display scale z and fixed point F (origin at the top-left of the screen, +y downward). The fixed point stays at the same screen position when scaling
+    const z = Math.max(0.1, Number($('#titleZoom').value) || 1);
+    const Fx = Number($('#titleFx').value), Fy = ch - Number($('#titleFy').value);
+    cam.position.x = (cw / 2 - (1 - z) * (Number.isFinite(Fx) ? Fx : cw / 2)) / z;
+    cam.position.y = (ch / 2 - (1 - z) * (Number.isFinite(Fy) ? Fy : ch / 2)) / z;
+    cam.setViewport(cw / z, ch / z);
+    cam.update();
+    trenderer.begin();
+    // Offset of the background prefab position (real device: (0, -35) from the screen center). Not applied to the logo
+    const off = ($('#titleBgShift').checked && titleUi && titleUi.bgOffset) ? titleUi.bgOffset : [0, 0];
+    for (const ly of title.layers) {
+      if (!ly.visible) continue;
+      if (ly.kind === 'image') {
+        const r = ly.L.rect || { x: 0, y: 0, w: cw, h: ch };
+        // Images (straight alpha) are drawn with normal alpha blending. After drawing Spine, the premultiplied alpha setting remains, so restore it
+        trenderer.batcher.setBlendMode(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA);
+        // Multiply by the prefab Image's color (including opacity) (light in mo_event17_03 has opacity 0.73)
+        const c = ly.L.color || [1, 1, 1, 1];
+        if (!ly.col) ly.col = new spine.Color(c[0], c[1], c[2], c[3]);
+        trenderer.drawTexture(ly.texture, r.x + off[0], r.y + off[1], r.w, r.h, ly.col);
+        continue;
+      }
+      if (!titlePaused) ly.state.update(dt * Number($('#titleSpeed').value));
+      ly.state.apply(ly.skeleton);
+      // Use the placement relative to the screen center (Unity UI coordinates) as the skeleton origin position. Scale is the prefab's localScale
+      const o = ly.L.origin || [cw / 2 + ly.L.anchoredPosition[0], ch / 2 + ly.L.anchoredPosition[1]];
+      ly.skeleton.x = o[0] + off[0];
+      ly.skeleton.y = o[1] + off[1];
+      ly.skeleton.scaleX = ly.L.scale[0];
+      ly.skeleton.scaleY = ly.L.scale[1];
+      ly.skeleton.updateWorldTransform();
+      { const c = ly.L.color || [1, 1, 1, 1]; ly.skeleton.color.set(c[0], c[1], c[2], c[3]); }
+      trenderer.drawSkeleton(ly.skeleton, $('#titlePma').checked);
+    }
+    trenderer.end();
+    // The logo is fixed to the screen (display scale not applied)
+    cam.position.x = cw / 2;
+    cam.position.y = ch / 2;
+    cam.setViewport(cw, ch);
+    cam.update();
+    trenderer.begin();
+    drawTitleLogos(g);
+    trenderer.end();
+  }
+  // ---- title BGM (on/off toggle. Loop points are not read; the whole track repeats) ----
+  // The BGM is in a CRI cue sheet (.acb). The waveforms inside are MP4 (AAC), so they are extracted and played directly with <audio>.
+  const bgmAudio = new Audio();
+  window.__titleBgm = bgmAudio;   // For checking behavior (lets the playback state be seen from developer tools)
+  bgmAudio.loop = true;
+  let bgmList = null;       // Local BGM list ([{ id, extracted }])
+  let bgmOn = true, bgmId = '';
+  try { bgmOn = localStorage.getItem('titleBgmOn') !== '0'; const v = localStorage.getItem('titleBgmVol'); if (v != null) $('#titleVol').value = v; } catch (e) { /* in environments that cannot save, keep the default */ }
+  bgmAudio.volume = Number($('#titleVol').value);
+  function renderBgmButton() { const b = $('#titleBgmToggle'); b.textContent = 'BGM: ' + (bgmOn ? 'オン' : 'オフ'); b.classList.toggle('on', bgmOn); }
+  function pauseBgm() { bgmAudio.pause(); }
+  async function playBgm() {
+    if (!bgmOn || !bgmId) { bgmAudio.pause(); $('#titleBgmNote').textContent = ''; return; }
+    const src = `/admin/viewer-data/bgm/${encodeURIComponent(bgmId)}.m4a`;
+    try {
+      if (!bgmAudio.src.endsWith(src)) {
+        const b = bgmList && bgmList.find((x) => x.id === bgmId);
+        if (!b || !b.extracted) {
+          $('#titleBgmNote').textContent = 'BGM を取り出しています…';
+          const r = await (await fetch('/admin/api/viewer/bgm/' + encodeURIComponent(bgmId), { method: 'POST' })).json();
+          if (!r.ok) throw new Error(r.message || '取り出せませんでした');
+          if (b) b.extracted = true;
+        }
+        if (bgmId !== (($('#titleBgm') || {}).value || '')) return; // Changed to another track while extracting
+        bgmAudio.src = src;
+      }
+      await bgmAudio.play();
+      $('#titleBgmNote').textContent = '';
+    } catch (e) {
+      $('#titleBgmNote').textContent = '再生できませんでした: ' + (e.name === 'NotAllowedError' ? 'ブラウザが自動再生を止めました。画面を一度クリックしてから、BGM を入れ直してください' : e.message);
+    }
+  }
+  async function setupTitleBgm(t) {
+    if (!bgmList) { try { bgmList = await (await fetch('/admin/api/viewer/bgm')).json(); } catch (e) { bgmList = []; } }
+    const sel = $('#titleBgm');
+    const cands = [];   // Candidates for this title (confirmed -> estimated)
+    if (t.observed && t.observed.bgm) cands.push({ id: t.observed.bgm, tag: '確認済み' });
+    for (const e of t.events) if (e.bgm && !cands.find((c) => c.id === e.bgm)) cands.push({ id: e.bgm, tag: '推定' });
+    const have = new Set(bgmList.map((b) => b.id));
+    sel.innerHTML = '<option value="">(BGM なし)</option>';
+    if (cands.length) {
+      const g = document.createElement('optgroup');
+      g.label = 'このタイトルの候補';
+      for (const c of cands) {
+        const o = document.createElement('option');
+        o.value = c.id;
+        o.textContent = `${c.id}(${c.tag})` + (have.has(c.id) ? '' : ' ※ファイルなし');
+        o.disabled = !have.has(c.id);
+        g.appendChild(o);
+      }
+      sel.appendChild(g);
+    }
+    const g2 = document.createElement('optgroup');
+    g2.label = 'すべての BGM';
+    for (const b of bgmList) { const o = document.createElement('option'); o.value = b.id; o.textContent = b.id; g2.appendChild(o); }
+    sel.appendChild(g2);
+    const first = cands.find((c) => have.has(c.id));
+    bgmId = first ? first.id : '';   // Titles without candidates (BGM unknown) are not played. To listen, pick from the list
+    sel.value = bgmId;
+    playBgm();
+  }
+  $('#titleBgmToggle').addEventListener('click', () => { bgmOn = !bgmOn; try { localStorage.setItem('titleBgmOn', bgmOn ? '1' : '0'); } catch (e) { /* failure to save does not affect behavior */ } renderBgmButton(); playBgm(); });
+  $('#titleBgm').addEventListener('change', (e) => { bgmId = e.target.value; playBgm(); });
+  $('#titleVol').addEventListener('input', (e) => { bgmAudio.volume = Number(e.target.value); try { localStorage.setItem('titleBgmVol', e.target.value); } catch (x) { /* same as above */ } });
+  renderBgmButton();
+
+  // ---- logo overlay ----
+  // Placement is read from the client's UITitlePage (title screen prefab) (tools/extract_title_ui.py -> data/title_ui_layout.json).
+  // There are two placements, 1st (upper left) and 2nd (lower, near center); which one is used at runtime cannot be told from the prefab.
+  let titleUi = null, titleLogoTex = null, titleLogoLoading = null;
+  function ensureTitleGl() {
+    if (!tctx) {
+      tctx = new spine.webgl.ManagedWebGLRenderingContext(tcanvas, { alpha: false, preserveDrawingBuffer: true });
+      trenderer = new spine.webgl.SceneRenderer(tcanvas, tctx);
+    }
+  }
+  function ensureTitleLogos() {
+    if (titleLogoLoading) return titleLogoLoading;
+    titleLogoLoading = (async () => {
+      try {
+        titleUi = await (await fetch('/admin/api/viewer/title-ui')).json();
+        const head = await fetch('/admin/viewer-data/logo/TitleLogo.png', { method: 'HEAD' });
+        if (!head.ok) await fetch('/admin/api/viewer/logos/extract', { method: 'POST' });
+        ensureTitleGl();
+        const am = new spine.webgl.AssetManager(tctx, '/admin/viewer-data/logo/');
+        am.loadTexture('TitleLogo.png');
+        am.loadTexture('TitleLogoX.png');
+        await waitAssets(am);
+        titleLogoTex = { TitleLogo: am.get('TitleLogo.png'), TitleLogoX: am.get('TitleLogoX.png') };
+      } catch (e) {
+        titleLogoTex = null;
+        titleLogoLoading = null;
+        $('#titleBgmNote').textContent = 'ロゴを読み込めません: ' + e.message;
+      }
+    })();
+    return titleLogoLoading;
+  }
+  // Draw the on-screen logo scaled by m around the group's pivot
+  function drawTitleLogos(g) {
+    const mode = $('#titleLogoMode').value;
+    if (!mode || !titleUi || !titleLogoTex) return;
+    const grp = titleUi.groups[mode];
+    if (!grp) return;
+    const m = Math.max(0.05, Number($('#titleLogoScale').value) || 1);
+    const P = grp.pivot;
+    trenderer.batcher.setBlendMode(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA);
+    // Logo type: auto = the matching event's logo if any, otherwise the game logo
+    const srcSel = $('#titleLogoSrc').value;
+    const evId = $('#titleEventLogo').value;
+    const useEvent = srcSel === 'event' || (srcSel === 'auto' && !!evId);
+    if (useEvent) {
+      const tex = evLogoTex[evId];
+      if (!tex) return;   // Loading
+      // Fit inside the combined area of the group's picture logo and text logo, keeping aspect ratio (centered)
+      const rs = grp.pieces.filter((p) => p.active).map((p) => p.rect);
+      const x0 = Math.min(...rs.map((r) => r.x)), y0 = Math.min(...rs.map((r) => r.y)), x1 = Math.max(...rs.map((r) => r.x + r.w)), y1 = Math.max(...rs.map((r) => r.y + r.h));
+      const img = tex.getImage();
+      const fit = Math.min((x1 - x0) / img.width, (y1 - y0) / img.height) * m;
+      const w = img.width * fit, h = img.height * fit;
+      const cx = P[0] + ((x0 + x1) / 2 - P[0]) * m, cy = P[1] + ((y0 + y1) / 2 - P[1]) * m;
+      trenderer.drawTexture(tex, cx - w / 2, cy - h / 2, w, h);
+      return;
+    }
+    for (const p of grp.pieces) {
+      if (!p.active) continue;
+      const tex = titleLogoTex[p.texture];
+      if (!tex) continue;
+      const r = p.rect;
+      trenderer.drawTexture(tex, P[0] + (r.x - P[0]) * m, P[1] + (r.y - P[1]) * m, r.w * m, r.h * m);
+    }
+  }
+  try { const v = localStorage.getItem('titleLogoMode'); if (v != null) $('#titleLogoMode').value = v; const sc = localStorage.getItem('titleLogoScale'); if (sc) $('#titleLogoScale').value = sc; const sh = localStorage.getItem('titleBgShift'); if (sh) $('#titleBgShift').checked = sh === '1'; } catch (e) { /* in environments that cannot save, keep the default */ }
+  $('#titleLogoMode').addEventListener('change', (e) => { try { localStorage.setItem('titleLogoMode', e.target.value); } catch (x) { /* same as above */ } if (e.target.value) ensureTitleLogos(); });
+  $('#titleLogoScale').addEventListener('input', (e) => { try { localStorage.setItem('titleLogoScale', e.target.value); } catch (x) { /* same as above */ } });
+  $('#titleBgShift').addEventListener('change', (e) => { try { localStorage.setItem('titleBgShift', e.target.checked ? '1' : '0'); } catch (x) { /* same as above */ } });
+
+  // ---- overlay event logos on titles ----
+  // Event titles can have the matching event's logo (LogoResourceId in master Event.csv) overlaid.
+  // Matching (computed on the server): same Event.csv row (row) > event name matches (name) > similar name (similar). IDs are not used.
+  // Placement fits inside the combined area of the picture and text logos of the same group (1st / 2nd) as the game logo, keeping aspect ratio.
+  const evLogoTex = {};      // Logo ID -> texture
+  let evLogoLoading = {};
+  const LOGO_BASIS = { row: '同じイベントの行', name: 'イベント名が一致', similar: 'イベント名が近い', sibling: '参考: 同じ番号のタイトル' };
+  function ensureEventLogoTex(id) {
+    if (!id) return Promise.resolve(null);
+    if (evLogoTex[id]) return Promise.resolve(evLogoTex[id]);
+    if (evLogoLoading[id]) return evLogoLoading[id];
+    evLogoLoading[id] = (async () => {
+      try {
+        const url = '/admin/viewer-data/logo/' + encodeURIComponent(id) + '.png';
+        const head = await fetch(url, { method: 'HEAD' });
+        if (!head.ok) await fetch('/admin/api/viewer/logos/extract', { method: 'POST' });
+        ensureTitleGl();
+        const am = new spine.webgl.AssetManager(tctx, '/admin/viewer-data/logo/');
+        am.loadTexture(encodeURIComponent(id) + '.png');
+        await waitAssets(am);
+        evLogoTex[id] = am.get(encodeURIComponent(id) + '.png');
+        return evLogoTex[id];
+      } catch (e) {
+        $('#titleBgmNote').textContent = 'イベントのロゴを読み込めません: ' + e.message;
+        return null;
+      } finally { delete evLogoLoading[id]; }
+    })();
+    return evLogoLoading[id];
+  }
+  async function setupEventLogoSelect(t) {
+    await loadLogos();    // Logo list (first time also converts images)
+    if (mode === 'title') renderTitleList();   // Restore the count display rewritten by loadLogos
+    const sel = $('#titleEventLogo');
+    const all = (logos || []).filter((l) => l.extracted && l.kind === 'event');
+    const label = (l) => `${l.id}(${l.name})`;
+    sel.innerHTML = '<option value="">(なし)</option>';
+    const cands = [];
+    if (t.logo) { cands.push({ id: t.logo.id, basis: t.logo.basis }); for (const a of t.logo.alternatives || []) cands.push({ id: a, basis: t.logo.basis, alt: true }); }
+    else {
+      // For titles that could not be matched, only list the logos of titles with the same number (mo_eventNN_*) for reference (not auto-selected: part 1 and part 2 may have different logos)
+      const pre = (t.name.match(/^(mo_event_?\d+)_\d+$/) || [])[1];
+      const seen = new Set();
+      if (pre) for (const o of titles || []) if (o.logo && o.name !== t.name && o.name.startsWith(pre + '_') && !seen.has(o.logo.id)) { seen.add(o.logo.id); cands.push({ id: o.logo.id, basis: 'sibling' }); }
+    }
+    if (cands.length) {
+      const g = document.createElement('optgroup');
+      g.label = t.logo ? 'このタイトルに対応するイベントのロゴ' : 'このタイトルは、対応づけできませんでした(参考の候補)';
+      for (const c of cands) {
+        const l = all.find((x) => x.id === c.id);
+        const o = document.createElement('option');
+        o.value = c.id;
+        o.textContent = (l ? label(l) : c.id) + `(${LOGO_BASIS[c.basis]}${c.alt ? '・別のイベント' : ''})`;
+        g.appendChild(o);
+      }
+      sel.appendChild(g);
+    }
+    const g2 = document.createElement('optgroup');
+    g2.label = 'すべてのイベントのロゴ';
+    for (const l of all) { const o = document.createElement('option'); o.value = l.id; o.textContent = label(l); g2.appendChild(o); }
+    sel.appendChild(g2);
+    sel.value = t.logo ? t.logo.id : '';
+    if (sel.value) ensureEventLogoTex(sel.value);
+  }
+  $('#titleEventLogo').addEventListener('change', (e) => { if (e.target.value) ensureEventLogoTex(e.target.value); });
+  $('#titleLogoSrc').addEventListener('change', (e) => { try { localStorage.setItem('titleLogoSrc', e.target.value); } catch (x) { /* failure to save does not affect behavior */ } });
+  try { const v = localStorage.getItem('titleLogoSrc'); if (v) $('#titleLogoSrc').value = v; } catch (e) { /* keep the default */ }
+
+  $('#titlePause').addEventListener('click', (e) => { titlePaused = !titlePaused; e.target.textContent = titlePaused ? '再生' : '一時停止'; });
+  $('#titleTime').addEventListener('input', (e) => {
+    if (!title) return;
+    titlePaused = true;
+    $('#titlePause').textContent = '再生';
+    const p = Number(e.target.value);
+    for (const ly of title.layers) {
+      const en = ly.state.getCurrent(0);
+      if (en && en.animation) en.trackTime = p * en.animation.duration;
+    }
+  });
+  $('#titleZoomPreset').addEventListener('click', () => { $('#titleZoom').value = '0.8415'; $('#titleFx').value = '199'; $('#titleFy').value = '402'; });
+  $('#titleZoomReset').addEventListener('click', () => { $('#titleZoom').value = '1'; $('#titleFx').value = '640'; $('#titleFy').value = '360'; });
+  $('#titleSave').addEventListener('click', () => {
+    if (!title || !titleCur) return;
+    const a = document.createElement('a');
+    a.download = titleCur.name + '.png';
+    a.href = tcanvas.toDataURL('image/png');
+    a.click();
+  });
+  $('#fTitleKind').addEventListener('input', () => renderList());
+  async function loadTitles() {
+    if (titles) return;
+    $('#count').textContent = '一覧を読み込み中…';
+    try { titles = await (await fetch('/admin/api/viewer/titles')).json(); } catch (e) { info('一覧を取得できません: ' + e.message, true); titles = []; }
+  }
+
+  // ---------- logos (event logos and title screen logos) ----------
+  // Event logos are the images pointed to by LogoResourceId in master Event.csv (Event_TitleLogo_Story_0115 etc.).
+  // Title screen logos (TitleLogo etc.) are images built into the client (the server's get_title_info only returns the scale logo_scale).
+  let logos = null;
+  const LOGO_KIND = { event: 'イベント', title: 'タイトル画面', other: 'その他' };
+  async function loadLogos() {
+    if (logos && logos.every((l) => l.extracted)) return;
+    $('#count').textContent = '一覧を読み込み中…';
+    try {
+      logos = await (await fetch('/admin/api/viewer/logos')).json();
+      if (logos.some((l) => !l.extracted)) {
+        info('ロゴの画像を変換しています(初回だけ。数秒かかります)…');
+        const r = await (await fetch('/admin/api/viewer/logos/extract', { method: 'POST' })).json();
+        if (!r.ok) throw new Error(r.message || '変換に失敗しました');
+        logos = await (await fetch('/admin/api/viewer/logos')).json();
+      }
+    } catch (e) { info('ロゴの一覧を取得できません: ' + e.message, true); logos = logos || []; }
+  }
+  function visibleLogos() {
+    const q = $('#q').value.trim().toLowerCase();
+    const k = $('#fLogoKind').value;
+    return (logos || []).filter((l) => {
+      if (!l.extracted) return false;
+      if (k && l.kind !== k) return false;
+      return !q || (l.id + ' ' + l.name + ' ' + l.eventId + ' ' + l.start).toLowerCase().includes(q);
+    });
+  }
+  function renderLogoGrid() {
+    const list = visibleLogos();
+    const grid = $('#logoGrid');
+    grid.style.setProperty('--logobg', $('#fLogoBg').value);
+    grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const l of list) {
+      const card = document.createElement('div');
+      card.className = 'logoCard';
+      card.innerHTML = '<div class="pic"><img loading="lazy" alt=""></div><div class="cap"><b></b><span></span></div>';
+      card.querySelector('img').src = '/admin/viewer-data/logo/' + encodeURIComponent(l.id) + '.png';
+      card.querySelector('b').textContent = l.id;
+      card.querySelector('span').textContent = l.kind === 'event' ? `${l.name}(${l.start}〜${l.end})` : l.name;
+      card.addEventListener('click', () => openLogo(l));
+      frag.appendChild(card);
+    }
+    grid.appendChild(frag);
+    $('#count').textContent = list.length + ' 枚(全 ' + (logos || []).length + ' 枚)';
+  }
+  function openLogo(l) {
+    const v = $('#logoView');
+    v.hidden = false;
+    v.style.setProperty('--logobg', $('#fLogoBg').value);
+    v.innerHTML = '<img alt=""><div class="cap"></div>';
+    v.querySelector('img').src = '/admin/viewer-data/logo/' + encodeURIComponent(l.id) + '.png';
+    v.querySelector('.cap').textContent = `${l.id}${l.kind === 'event' ? ' — ' + l.name + '(' + l.start + '〜' + l.end + ')' : ' — ' + l.name}  ※クリックで閉じる`;
+  }
+  $('#logoView').addEventListener('click', () => { $('#logoView').hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#logoView').hidden = true; });
+  $('#fLogoKind').addEventListener('input', () => renderList());
+  $('#fLogoBg').addEventListener('input', () => renderLogoGrid());
+
+  async function init() {
+    chars = await (await fetch('/admin/api/viewer/characters')).json();
+    renderList();
+    const pm = new URLSearchParams(location.search);
+    if (pm.get('mode') === 'still' || pm.get('mode') === 'back') {
+      await setMode(pm.get('mode'));
+      const it = (images[mode] || []).find((x) => x.name === pm.get('name'));
+      if (it) await chooseImage(it);
+      return;
+    }
+    const p = new URLSearchParams(location.search);
+    if (p.get('id')) {
+      const c = chars.find((x) => x.id === p.get('id'));
+      if (c) {
+        current = c;
+        part = p.get('part') === 'sd' && c.sd ? 'sd' : (c.standing ? 'standing' : 'sd');
+        $('#title').textContent = `${c.name} (${c.id})`;
+        $('#bStanding').disabled = !c.standing;
+        $('#bSd').disabled = !c.sd;
+        renderList();
+        await loadModel();
+        if (p.get('anim') && model) { $('#anim').value = p.get('anim'); play(p.get('anim')); }
+        if (p.get('deco') && model) { $('#deco').value = p.get('deco'); }
+        if (p.get('step') && model) { const k = Number(p.get('step')); for (let i = 0; i < Math.abs(k); i++) stepAnim(k > 0 ? 1 : -1); } // For testing: same behavior as pressing ▼/▲
+        if (p.get('pma')) $('#pma').checked = p.get('pma') === '1';
+        if (p.get('z') && model) { viewMod.z = Number(p.get('z')); viewMod.oy = Number(p.get('oy') || 0); fit(); }
+        if (p.get('t')) { model.state.update(Number(p.get('t'))); paused = true; }
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+  init().catch((e) => info('一覧を取得できません: ' + e.message, true));
+})();
+</script>
+</body>
+</html>

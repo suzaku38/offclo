@@ -1,0 +1,39 @@
+# ---- personal data and secrets (never publish) ----
+# Raw traffic records with the real server (contain tokens, player IDs and other players' data)
+captures/
+*.har
+# Your own save data
+data/state/
+# Original records before anonymization, and the values used to anonymize them
+data/_private_original/
+tools/anonymize.private.json
+# Certificates and private keys (everyone makes their own with tools/make_cert.js)
+ssl/
+# Your own settings (template: data/config.example.json)
+data/config.json
+
+# ---- game client and assets (copyrighted; not part of this repository) ----
+# public/: everything you extract there, except the server's own responses in public/v1/
+public/*
+!public/v1/
+legeclox_cl/
+files/
+dump/
+data/master_csv/
+data/winr_static/
+data/en_*/
+data/tw_*/
+# Built or extracted from the game files by the tools
+data/lang_masters.json
+data/viewer_cache/
+data/viewer_cache_pc/
+data/title_ui_layout.json
+data/mypage_unlock.json
+
+# ---- dependencies, backups and work files ----
+node_modules/
+__pycache__/
+output/
+data/backup_*/
+*.bak*
+*.log

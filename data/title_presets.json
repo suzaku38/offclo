@@ -1,0 +1,2295 @@
+{
+ "note": "tools/build_title_presets.js が作る。data/config.json の title.preset に id を書く",
+ "presets": [
+  {
+   "id": "default",
+   "name": "クライアントの既定のタイトル",
+   "background": "",
+   "bgm": "",
+   "logoScale": 1,
+   "verified": true
+  },
+  {
+   "id": "title_2nd_01",
+   "name": "2 周年 01",
+   "background": "mo_title_2nd_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "title_fiveanniversary_01",
+   "name": "5 周年 01",
+   "background": "mo_title_fiveanniversary_01",
+   "bgm": "bgm_page_0041",
+   "logoScale": 0.65,
+   "verified": true
+  },
+  {
+   "id": "title_fiveanniversary_02",
+   "name": "5 周年 02",
+   "background": "mo_title_fiveanniversary_02",
+   "bgm": "bgm_page_0041",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "title_fiveanniversary_03",
+   "name": "5 周年 03",
+   "background": "mo_title_fiveanniversary_03",
+   "bgm": "bgm_page_0041",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "title_fiveanniversary_04",
+   "name": "5 周年 04",
+   "background": "mo_title_fiveanniversary_04",
+   "bgm": "bgm_page_0041",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "title_fiveanniversary_05",
+   "name": "5 周年 05",
+   "background": "mo_title_fiveanniversary_05",
+   "bgm": "bgm_page_0041",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "title_halfanniversary_01",
+   "name": "ハーフアニバーサリー 01",
+   "background": "mo_title_halfanniversary_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0000",
+   "name": "導かれしは常夏の理想郷（Ⅰ）",
+   "background": "mo_event07_01",
+   "bgm": "bgm_page_0027",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "導かれし常夏の理想郷"
+  },
+  {
+   "id": "memory_0044",
+   "name": "導かれしは常夏の理想郷（Ⅱ）",
+   "background": "mo_event07_02",
+   "bgm": "bgm_page_0027",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "導かれし常夏の理想郷"
+  },
+  {
+   "id": "memory_0001",
+   "name": "大波乱！ハロウィンパーティー",
+   "background": "Chara_Event002",
+   "bgm": "bgm_page_0017",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "大波乱！ハロウィンパーティー"
+  },
+  {
+   "id": "memory_0002",
+   "name": "世界中がメリー・クリスマス（Ⅰ）",
+   "background": "Chara_Event003",
+   "bgm": "bgm_page_0018",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "世界中がメリー・クリスマス"
+  },
+  {
+   "id": "memory_0005",
+   "name": "世界中がメリー・クリスマス（Ⅱ）",
+   "background": "mo_event02_02",
+   "bgm": "bgm_page_0018",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "世界中がメリー・クリスマス"
+  },
+  {
+   "id": "memory_0003",
+   "name": "ザ・バレンタイン・バトル！（Ⅰ）",
+   "background": "Chara_Event007",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "ザ・バレンタイン・バトル！"
+  },
+  {
+   "id": "memory_0006",
+   "name": "ザ・バレンタイン・バトル！（Ⅱ）",
+   "background": "mo_event03_02",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "ザ・バレンタイン・バトル！"
+  },
+  {
+   "id": "memory_0007",
+   "name": "レジェンド",
+   "background": "mo_main01_05",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0008",
+   "name": "その手をとりあって（Ⅰ）",
+   "background": "mo_main08_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0009",
+   "name": "その手をとりあって（Ⅱ）",
+   "background": "mo_main08_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0010",
+   "name": "ごめんなさい（Ⅰ）",
+   "background": "mo_main20_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0011",
+   "name": "ごめんなさい（Ⅱ）",
+   "background": "mo_main20_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0012",
+   "name": "決着の地へ",
+   "background": "mo_main99_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0013",
+   "name": "想いを一つに（Ⅰ）",
+   "background": "mo_main102_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0014",
+   "name": "想いを一つに（Ⅱ）",
+   "background": "mo_main102_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0015",
+   "name": "救いを求める人々",
+   "background": "mo_main106_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0016",
+   "name": "黒い騎士（Ⅰ）",
+   "background": "mo_sub01_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0017",
+   "name": "黒い騎士（Ⅱ）",
+   "background": "mo_sub01_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_0004",
+   "name": "たましろ兄妹襲来！？（Ⅰ）",
+   "background": "mo_event06_01",
+   "bgm": "bgm_page_0030",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "のりプロコラボ　たましろ兄妹襲来！？"
+  },
+  {
+   "id": "memory_00018",
+   "name": "たましろ兄妹襲来！？（Ⅱ）",
+   "background": "mo_event06_02",
+   "bgm": "bgm_page_0030",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "のりプロコラボ　たましろ兄妹襲来！？"
+  },
+  {
+   "id": "memory_00021",
+   "name": "三人の共闘（Ⅰ）",
+   "background": "mo_main120_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00022",
+   "name": "三人の共闘（Ⅱ）",
+   "background": "mo_main120_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00019",
+   "name": "契約の証をここに（Ⅰ）",
+   "background": "mo_event08_01",
+   "bgm": "bgm_page_0017",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "ハロウィンナイト～契約の証をここに～"
+  },
+  {
+   "id": "memory_00020",
+   "name": "契約の証をここに（Ⅱ）",
+   "background": "mo_event08_02",
+   "bgm": "bgm_page_0017",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "ハロウィンナイト～契約の証をここに～"
+  },
+  {
+   "id": "memory_00023",
+   "name": "出会いと冒険を祝して（Ⅰ）",
+   "background": "mo_event09_01",
+   "bgm": "bgm_page_0032",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "出会いと冒険を祝して"
+  },
+  {
+   "id": "memory_00024",
+   "name": "出会いと冒険を祝して（Ⅱ）",
+   "background": "mo_event09_02",
+   "bgm": "bgm_page_0032",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "出会いと冒険を祝して"
+  },
+  {
+   "id": "memory_00025",
+   "name": "モードレッドの最後（Ⅰ）",
+   "background": "mo_main131_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00026",
+   "name": "モードレッドの最後（Ⅱ）",
+   "background": "mo_main131_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00027",
+   "name": "騒々しくも華やかなる宴",
+   "background": "mo_extra01_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00028",
+   "name": "汗と涙と友情の！アイドルグランプリ！前編",
+   "background": "mo_event04_01",
+   "bgm": "bgm_page_0023",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "汗と涙と友情の！アイドルグランプリ！前編"
+  },
+  {
+   "id": "memory_00029",
+   "name": "汗と涙と友情の！アイドルグランプリ！後編",
+   "background": "mo_event04_02",
+   "bgm": "bgm_page_0023",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "汗と涙と友情の！アイドルグランプリ！後編"
+  },
+  {
+   "id": "memory_00030",
+   "name": "七夕に願いを込めて（Ⅰ）",
+   "background": "event_Story014_01",
+   "bgm": "bgm_page_0026",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "七夕に願いを込めて"
+  },
+  {
+   "id": "memory_00031",
+   "name": "七夕に願いを込めて（Ⅱ）",
+   "background": "event_Story014_02",
+   "bgm": "bgm_page_0026",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "七夕に願いを込めて"
+  },
+  {
+   "id": "memory_00032",
+   "name": "聖夜に駆け出す二人のサンタ（Ⅰ）",
+   "background": "mo_event10_01",
+   "bgm": "bgm_page_0034",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "皇女たちに愉快な天使の祝福を"
+  },
+  {
+   "id": "memory_00033",
+   "name": "聖夜に駆け出す二人のサンタ（Ⅱ）",
+   "background": "mo_event10_02",
+   "bgm": "bgm_page_0034",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "皇女たちに愉快な天使の祝福を"
+  },
+  {
+   "id": "memory_00034",
+   "name": "うさぎ巫女、優美に舞う（Ⅰ）",
+   "background": "mo_event11_01",
+   "bgm": "bgm_page_0019",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "か弱きうさぎよ、舞い踊れ"
+  },
+  {
+   "id": "memory_00035",
+   "name": "うさぎ巫女、優美に舞う（Ⅱ）",
+   "background": "mo_event11_02",
+   "bgm": "bgm_page_0019",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "か弱きうさぎよ、舞い踊れ"
+  },
+  {
+   "id": "memory_00036",
+   "name": "今日は、普通の女の子として（Ⅰ）",
+   "background": "mo_event12_01",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "騎士の集いし甘いお茶会"
+  },
+  {
+   "id": "memory_00037",
+   "name": "今日は、普通の女の子として（Ⅱ）",
+   "background": "mo_event12_02",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "騎士の集いし甘いお茶会"
+  },
+  {
+   "id": "memory_00038",
+   "name": "夢の中でも手を繋いで（Ⅰ）",
+   "background": "mo_event13_01",
+   "bgm": "bgm_page_0016",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "お雛様はアートの夢を見るか"
+  },
+  {
+   "id": "memory_00039",
+   "name": "夢の中でも手を繋いで（Ⅱ）",
+   "background": "mo_event13_02",
+   "bgm": "bgm_page_0016",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "お雛様はアートの夢を見るか"
+  },
+  {
+   "id": "memory_00040",
+   "name": "咲き誇る桜の下で（Ⅰ）",
+   "background": "mo_event14_01",
+   "bgm": "bgm_page_0035",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "D.C.IIコラボ　散らぬ桜が結びし縁"
+  },
+  {
+   "id": "memory_00041",
+   "name": "咲き誇る桜の下で（Ⅱ）",
+   "background": "mo_event14_02",
+   "bgm": "bgm_page_0035",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "D.C.IIコラボ　散らぬ桜が結びし縁"
+  },
+  {
+   "id": "memory_00042",
+   "name": "涙のホーエンハイム（Ⅰ）",
+   "background": "mo_main151_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00043",
+   "name": "涙のホーエンハイム（Ⅱ）",
+   "background": "mo_main151_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00044",
+   "name": "魂のオールイン！（Ⅰ）",
+   "background": "mo_event15_01",
+   "bgm": "bgm_page_0023",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "希望を賭けて！魂のオールイン！前編"
+  },
+  {
+   "id": "memory_00045",
+   "name": "魂のオールイン！（Ⅱ）",
+   "background": "mo_event15_02",
+   "bgm": "bgm_page_0023",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "希望を賭けて！魂のオールイン！前編"
+  },
+  {
+   "id": "memory_00046",
+   "name": "純白に彩られて",
+   "background": "mo_event16_02",
+   "bgm": "bgm_page_0036",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "花嫁バトル？マリッジリングは誰がために"
+  },
+  {
+   "id": "memory_00047",
+   "name": "思い綴って高く掲げて（Ⅰ）",
+   "background": "mo_event17_01",
+   "bgm": "bgm_page_0026",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "願いの先に手が届くまで"
+  },
+  {
+   "id": "memory_00048",
+   "name": "思い綴って高く掲げて（Ⅱ）",
+   "background": "mo_event17_02",
+   "bgm": "bgm_page_0026",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "願いの先に手が届くまで"
+  },
+  {
+   "id": "memory_00049",
+   "name": "晴れやかな絵に照らされて",
+   "background": "mo_event18_02",
+   "bgm": "bgm_page_0027",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "きらきらの夏よ永遠に！"
+  },
+  {
+   "id": "memory_00050",
+   "name": "“いっとーしょー”の証",
+   "background": "mo_event20_02",
+   "bgm": "bgm_page_0042",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "目指せ、自慢の１等賞！"
+  },
+  {
+   "id": "memory_00051",
+   "name": "再会とハロウィンを祝して！",
+   "background": "mo_event21_02",
+   "bgm": "bgm_page_0017",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "再会の祝宴は月の悪戯と共に"
+  },
+  {
+   "id": "memory_00052",
+   "name": "美酒と仮装が彩りし騒宴",
+   "background": "mo_extra02_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00053",
+   "name": "ユノとの出会い",
+   "background": "mo_main2nd_01_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00054",
+   "name": "シルドラとの出会い",
+   "background": "mo_main2nd_02_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00055",
+   "name": "お宝発見！",
+   "background": "mo_main2nd_05_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00056",
+   "name": "クルセイダーズ再結成",
+   "background": "mo_main2nd_04_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00057",
+   "name": "思い出を言葉に残して（Ⅰ）",
+   "background": "mo_event22_01",
+   "bgm": "bgm_page_0044",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "SHUFFLE!コラボ　月に開きし異界の門"
+  },
+  {
+   "id": "memory_00058",
+   "name": "思い出を言葉に残して（Ⅱ）",
+   "background": "mo_event22_02",
+   "bgm": "bgm_page_0044",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "SHUFFLE!コラボ　月に開きし異界の門"
+  },
+  {
+   "id": "memory_00059",
+   "name": "今宵は贈り物の天使として（Ⅰ）",
+   "background": "mo_event23_01",
+   "bgm": "bgm_page_0034",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "聖夜に掲ぐ革命の旗"
+  },
+  {
+   "id": "memory_00060",
+   "name": "今宵は贈り物の天使として（Ⅱ）",
+   "background": "mo_event23_02",
+   "bgm": "bgm_page_0034",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "聖夜に掲ぐ革命の旗"
+  },
+  {
+   "id": "memory_00061",
+   "name": "チョコレートホーム・スイートホーム（Ⅰ）",
+   "background": "mo_event24_01",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "チョコレートホーム・スイートホーム"
+  },
+  {
+   "id": "memory_00062",
+   "name": "チョコレートホーム・スイートホーム（Ⅱ）",
+   "background": "mo_event24_02",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "チョコレートホーム・スイートホーム"
+  },
+  {
+   "id": "memory_00063",
+   "name": "この歩みは一人ではなく（Ⅰ）",
+   "background": "mo_event25_01",
+   "bgm": "bgm_page_0022",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "歩む道は幾重にも交わりて"
+  },
+  {
+   "id": "memory_00064",
+   "name": "この歩みは一人ではなく（Ⅱ）",
+   "background": "mo_event25_02",
+   "bgm": "bgm_page_0022",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "歩む道は幾重にも交わりて"
+  },
+  {
+   "id": "memory_00065",
+   "name": "桜の下で友情を咲かせて（Ⅰ）",
+   "background": "mo_event26_01",
+   "bgm": "bgm_page_0035",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "D.C.IIコラボ　桜に響きし友愛の歌"
+  },
+  {
+   "id": "memory_00066",
+   "name": "桜の下で友情を咲かせて（Ⅱ）",
+   "background": "mo_event26_02",
+   "bgm": "bgm_page_0035",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "D.C.IIコラボ　桜に響きし友愛の歌"
+  },
+  {
+   "id": "memory_00067",
+   "name": "ご褒美の時間（Ⅰ）",
+   "background": "mo_event27_01",
+   "bgm": "bgm_page_0023",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "天啓が導く慈愛と欲望・前編"
+  },
+  {
+   "id": "memory_00068",
+   "name": "ご褒美の時間（Ⅱ）",
+   "background": "mo_event27_02",
+   "bgm": "bgm_page_0023",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "天啓が導く慈愛と欲望・前編"
+  },
+  {
+   "id": "memory_00069",
+   "name": "愛情を召し上がれ（Ⅰ）",
+   "background": "mo_event28_01",
+   "bgm": "bgm_page_0046",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "ハートフルなおもてニャし"
+  },
+  {
+   "id": "memory_00070",
+   "name": "愛情を召し上がれ（Ⅱ）",
+   "background": "mo_event28_02",
+   "bgm": "bgm_page_0046",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "ハートフルなおもてニャし"
+  },
+  {
+   "id": "memory_00071",
+   "name": "未来へ続く誓い（Ⅰ）",
+   "background": "mo_event29_01",
+   "bgm": "bgm_page_0036",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "積み重ねた愛が花をひらく・前編"
+  },
+  {
+   "id": "memory_00072",
+   "name": "未来へ続く誓い（Ⅱ）",
+   "background": "mo_event29_02",
+   "bgm": "bgm_page_0036",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "積み重ねた愛が花をひらく・前編"
+  },
+  {
+   "id": "memory_00073",
+   "name": "二人歩む未来への道（Ⅰ）",
+   "background": "mo_event30_01",
+   "bgm": "bgm_page_0036",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "積み重ねた愛が花をひらく・後編"
+  },
+  {
+   "id": "memory_00074",
+   "name": "二人歩む未来への道（Ⅱ）",
+   "background": "mo_event30_02",
+   "bgm": "bgm_page_0036",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "積み重ねた愛が花をひらく・後編"
+  },
+  {
+   "id": "memory_00075",
+   "name": "甘く冷たい匙の行方（Ⅰ）",
+   "background": "mo_event31_01",
+   "bgm": "bgm_page_0027",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "恋と友情の波間に・前編"
+  },
+  {
+   "id": "memory_00076",
+   "name": "甘く冷たい匙の行方（Ⅱ）",
+   "background": "mo_event31_02",
+   "bgm": "bgm_page_0027",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "恋と友情の波間に・前編"
+  },
+  {
+   "id": "memory_00077",
+   "name": "ヤトの語り（Ⅰ）",
+   "background": "mo_main2nd_03_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00078",
+   "name": "ヤトの語り（Ⅱ）",
+   "background": "mo_main2nd_03_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00079",
+   "name": "アイラの刃（Ⅰ）",
+   "background": "mo_main2nd_06_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00080",
+   "name": "アイラの刃（Ⅱ）",
+   "background": "mo_main2nd_06_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00081",
+   "name": "地上の夜明け（Ⅰ）",
+   "background": "mo_main2nd_07_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00082",
+   "name": "地上の夜明け（Ⅱ）",
+   "background": "mo_main2nd_07_02",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00083",
+   "name": "流星に導かれて（Ⅰ）",
+   "background": "mo_event32_01",
+   "bgm": "bgm_page_0047",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "祝福のカンパネラコラボ　新たな出会いは流星とともに"
+  },
+  {
+   "id": "memory_00084",
+   "name": "流星に導かれて（Ⅱ）",
+   "background": "mo_event32_02",
+   "bgm": "bgm_page_0047",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "祝福のカンパネラコラボ　新たな出会いは流星とともに"
+  },
+  {
+   "id": "memory_00085",
+   "name": "思い出と未来を祝して！（Ⅰ）",
+   "background": "mo_event33_03",
+   "bgm": "bgm_page_0051",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "新時代のスタートライン・前編"
+  },
+  {
+   "id": "memory_00086",
+   "name": "思い出と未来を祝して！（Ⅱ）",
+   "background": "mo_event33_04",
+   "bgm": "bgm_page_0051",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "新時代のスタートライン・前編"
+  },
+  {
+   "id": "memory_00087",
+   "name": "声援と歓声が満ちし祝宴",
+   "background": "mo_extra03_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00088",
+   "name": "あかね色の道で（Ⅰ）",
+   "background": "mo_event34_01",
+   "bgm": "bgm_page_0049",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "あかね色に染まる坂コラボ　出会いはあたたかなあかね色"
+  },
+  {
+   "id": "memory_00089",
+   "name": "あかね色の道で（Ⅱ）",
+   "background": "mo_event34_02",
+   "bgm": "bgm_page_0049",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "あかね色に染まる坂コラボ　出会いはあたたかなあかね色"
+  },
+  {
+   "id": "memory_00090",
+   "name": "新年の願いを込めて（Ⅰ）",
+   "background": "mo_event35_01",
+   "bgm": "bgm_page_0019",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "新たな年は実り豊かに"
+  },
+  {
+   "id": "memory_00091",
+   "name": "新年の願いを込めて（Ⅱ）",
+   "background": "mo_event35_02",
+   "bgm": "bgm_page_0019",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "新たな年は実り豊かに"
+  },
+  {
+   "id": "memory_00092",
+   "name": "甘い思いを胸に抱いて（Ⅰ）",
+   "background": "mo_event36_01",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "めいっぱいの誘惑をあなたに"
+  },
+  {
+   "id": "memory_00093",
+   "name": "甘い思いを胸に抱いて（Ⅱ）",
+   "background": "mo_event36_02",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "めいっぱいの誘惑をあなたに"
+  },
+  {
+   "id": "memory_00094",
+   "name": "笑顔で始まる一日（Ⅰ）",
+   "background": "mo_event37_01",
+   "bgm": "bgm_page_0053",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "憧れの青春と学園の日々・前編"
+  },
+  {
+   "id": "memory_00095",
+   "name": "笑顔で始まる一日（Ⅱ）",
+   "background": "mo_event37_02",
+   "bgm": "bgm_page_0053",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "憧れの青春と学園の日々・前編"
+  },
+  {
+   "id": "memory_00096",
+   "name": "妖精の笑顔と祝福の宴（Ⅰ）",
+   "background": "mo_event38_01",
+   "bgm": "bgm_page_0054",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "不思議の森のメルヘンパーティー・前編"
+  },
+  {
+   "id": "memory_00097",
+   "name": "妖精の笑顔と祝福の宴（Ⅱ）",
+   "background": "mo_event38_02",
+   "bgm": "bgm_page_0054",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "不思議の森のメルヘンパーティー・前編"
+  },
+  {
+   "id": "memory_00098",
+   "name": "笑顔のサービス（Ⅰ）",
+   "background": "mo_event39_01",
+   "bgm": "bgm_page_0056",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "Piaキャロットへようこそ3!!コラボ　全てのお客様に、幸せと笑顔を!!"
+  },
+  {
+   "id": "memory_00099",
+   "name": "笑顔のサービス（Ⅱ）",
+   "background": "mo_event39_02",
+   "bgm": "bgm_page_0056",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "Piaキャロットへようこそ3!!コラボ　全てのお客様に、幸せと笑顔を!!"
+  },
+  {
+   "id": "memory_00100",
+   "name": "これから先も、ずっと隣で（Ⅰ）",
+   "background": "mo_event40_01",
+   "bgm": "bgm_page_0036",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "花嫁たちはとこしえの愛を誓う・前編"
+  },
+  {
+   "id": "memory_00101",
+   "name": "幸せが訪れる予感（Ⅰ）",
+   "background": "mo_event41_01",
+   "bgm": "bgm_page_0054",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "花嫁たちはとこしえの愛を誓う・後編"
+  },
+  {
+   "id": "memory_00102",
+   "name": "これから先も、ずっと隣で（Ⅱ）",
+   "background": "mo_event40_02",
+   "bgm": "bgm_page_0036",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "花嫁たちはとこしえの愛を誓う・前編"
+  },
+  {
+   "id": "memory_00103",
+   "name": "幸せが訪れる予感（Ⅱ）",
+   "background": "mo_event41_02",
+   "bgm": "bgm_page_0054",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "花嫁たちはとこしえの愛を誓う・後編"
+  },
+  {
+   "id": "memory_00104",
+   "name": "蝉時雨と、ふたりの会話（Ⅰ）",
+   "background": "mo_event42_01",
+   "bgm": "bgm_page_0027",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "夏だ！プールだ！補習授業だ！？"
+  },
+  {
+   "id": "memory_00105",
+   "name": "蝉時雨と、ふたりの会話（Ⅱ）",
+   "background": "mo_event42_02",
+   "bgm": "bgm_page_0027",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "夏だ！プールだ！補習授業だ！？"
+  },
+  {
+   "id": "memory_00106",
+   "name": "翼も剣も、今日はおやすみ（Ⅰ）",
+   "background": "mo_event43_01",
+   "bgm": "bgm_page_0027",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "天使と剣士のサマーバカンス・前編"
+  },
+  {
+   "id": "memory_00107",
+   "name": "翼も剣も、今日はおやすみ（Ⅱ）",
+   "background": "mo_event43_02",
+   "bgm": "bgm_page_0027",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "天使と剣士のサマーバカンス・前編"
+  },
+  {
+   "id": "memory_00108",
+   "name": "サマーフェスティバル！真夏の大騒ぎ！",
+   "background": "mo_event44_01",
+   "bgm": "bgm_page_0058",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "真夏の煌めき！海と夜空と三つの世界！"
+  },
+  {
+   "id": "memory_00109",
+   "name": "パーティーを彩る二人の笑顔（Ⅰ）",
+   "background": "mo_event45_01",
+   "bgm": "bgm_page_0061",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "思い出は星よりもなお輝きて・前編"
+  },
+  {
+   "id": "memory_00110",
+   "name": "パーティーを彩る二人の笑顔（Ⅱ）",
+   "background": "mo_event45_02",
+   "bgm": "bgm_page_0061",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "思い出は星よりもなお輝きて・前編"
+  },
+  {
+   "id": "memory_00111",
+   "name": "きらめく夜、響く笑い声（Ⅰ）",
+   "background": "mo_event46_01",
+   "bgm": "bgm_page_0061",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "思い出は星よりもなお輝きて・後編"
+  },
+  {
+   "id": "memory_00112",
+   "name": "きらめく夜、響く笑い声（Ⅱ）",
+   "background": "mo_event46_02",
+   "bgm": "bgm_page_0061",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "思い出は星よりもなお輝きて・後編"
+  },
+  {
+   "id": "memory_00113",
+   "name": "追憶と混沌が輝きし船宴",
+   "background": "mo_extra04_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00114",
+   "name": "勝負を見守る母うさぎ（Ⅰ）",
+   "background": "mo_event47_01",
+   "bgm": "bgm_page_0064",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "愛しき者たちと、希望を賭けて"
+  },
+  {
+   "id": "memory_00115",
+   "name": "勝負を見守る母うさぎ（Ⅱ）",
+   "background": "mo_event47_02",
+   "bgm": "bgm_page_0064",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "愛しき者たちと、希望を賭けて"
+  },
+  {
+   "id": "memory_00116",
+   "name": "冷たい風と新春の温もり（Ⅰ）",
+   "background": "mo_event48_01",
+   "bgm": "bgm_page_0019",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "燃えよ乙女、初雪をも溶かすほど"
+  },
+  {
+   "id": "memory_00117",
+   "name": "冷たい風と新春の温もり（Ⅱ）",
+   "background": "mo_event48_02",
+   "bgm": "bgm_page_0019",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "燃えよ乙女、初雪をも溶かすほど"
+  },
+  {
+   "id": "memory_00118",
+   "name": "甘い香りといつもの風景（Ⅰ）",
+   "background": "mo_event49_01",
+   "bgm": "bgm_page_0053",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "お家に帰るまでがましまろですコラボ　みんなの思い出に残るお菓子"
+  },
+  {
+   "id": "memory_00119",
+   "name": "甘い香りといつもの風景（Ⅱ）",
+   "background": "mo_event49_02",
+   "bgm": "bgm_page_0053",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "お家に帰るまでがましまろですコラボ　みんなの思い出に残るお菓子"
+  },
+  {
+   "id": "memory_00120",
+   "name": "あーん♡特別な甘いひとくち（Ⅰ）",
+   "background": "mo_event50_01",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "ノーマル・ノーブル・バレンタイン"
+  },
+  {
+   "id": "memory_00121",
+   "name": "あーん♡特別な甘いひとくち（Ⅱ）",
+   "background": "mo_event50_02",
+   "bgm": "bgm_page_0021",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "ノーマル・ノーブル・バレンタイン"
+  },
+  {
+   "id": "memory_00122",
+   "name": "二つで一つの宝物",
+   "background": "mo_title_halfanniversary_01",
+   "bgm": "bgm_page_0068",
+   "logoScale": 0.65,
+   "verified": false,
+   "event": "二つで一つの宝物"
+  },
+  {
+   "id": "memory_00123",
+   "name": "5つの世界が交わって",
+   "background": "mo_techcrossfes_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "memory_00124",
+   "name": "レジェンドたちのエンドロール",
+   "background": "mo_title_fiveanniversary_01",
+   "bgm": "",
+   "logoScale": 0.65,
+   "verified": false
+  },
+  {
+   "id": "bgm_1",
+   "name": "白衣の天使と戦乙女(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "白衣の天使と戦乙女"
+  },
+  {
+   "id": "bgm_2",
+   "name": "大波乱！ハロウィンパーティー(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0017",
+   "logoScale": 1,
+   "verified": false,
+   "event": "大波乱！ハロウィンパーティー"
+  },
+  {
+   "id": "bgm_3",
+   "name": "ジャスティスの在り方(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "ジャスティスの在り方"
+  },
+  {
+   "id": "bgm_4",
+   "name": "世界中がメリー・クリスマス(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0018",
+   "logoScale": 1,
+   "verified": false,
+   "event": "世界中がメリー・クリスマス"
+  },
+  {
+   "id": "bgm_5",
+   "name": "早く来い来いっ、お正月！！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0019",
+   "logoScale": 1,
+   "verified": false,
+   "event": "早く来い来いっ、お正月！！"
+  },
+  {
+   "id": "bgm_6",
+   "name": "はらぺこ精霊奮闘記ん！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "はらぺこ精霊奮闘記ん！"
+  },
+  {
+   "id": "bgm_7",
+   "name": "元奴隷少女は、生きたいように生きる(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "元奴隷少女は、生きたいように生きる"
+  },
+  {
+   "id": "bgm_8",
+   "name": "ザ・バレンタイン・バトル！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0021",
+   "logoScale": 1,
+   "verified": false,
+   "event": "ザ・バレンタイン・バトル！"
+  },
+  {
+   "id": "bgm_9",
+   "name": "アビス？いいや大泥棒だ！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "アビス？いいや大泥棒だ！"
+  },
+  {
+   "id": "bgm_Eve_Story_010",
+   "name": "雨雨降れ降れ、どんと降れ！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0022",
+   "logoScale": 1,
+   "verified": false,
+   "event": "雨雨降れ降れ、どんと降れ！"
+  },
+  {
+   "id": "bgm_Eve_Story_011",
+   "name": "汗と涙と友情の！アイドルグランプリ！前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0023",
+   "logoScale": 1,
+   "verified": false,
+   "event": "汗と涙と友情の！アイドルグランプリ！前編"
+  },
+  {
+   "id": "bgm_Eve_Story_012",
+   "name": "汗と涙と友情の！アイドルグランプリ！後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0023",
+   "logoScale": 1,
+   "verified": false,
+   "event": "汗と涙と友情の！アイドルグランプリ！後編"
+  },
+  {
+   "id": "bgm_Eve_Story_013",
+   "name": "木ノ花よ、いざ咲き誇れ(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0022",
+   "logoScale": 1,
+   "verified": false,
+   "event": "木ノ花よ、いざ咲き誇れ"
+  },
+  {
+   "id": "bgm_Eve_Story_014",
+   "name": "七夕に願いを込めて(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0026",
+   "logoScale": 1,
+   "verified": false,
+   "event": "七夕に願いを込めて"
+  },
+  {
+   "id": "bgm_Eve_Story_015",
+   "name": "その愛、夜闇よりも深く(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0022",
+   "logoScale": 1,
+   "verified": false,
+   "event": "その愛、夜闇よりも深く"
+  },
+  {
+   "id": "bgm_Eve_Story_016",
+   "name": "導かれし常夏の理想郷(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0027",
+   "logoScale": 1,
+   "verified": false,
+   "event": "導かれし常夏の理想郷"
+  },
+  {
+   "id": "bgm_Eve_Story_017",
+   "name": "のりプロコラボ　たましろ兄妹襲来！？(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0030",
+   "logoScale": 1,
+   "verified": false,
+   "event": "のりプロコラボ　たましろ兄妹襲来！？"
+  },
+  {
+   "id": "bgm_Eve_Story_018",
+   "name": "不器用で滑稽で誠実な騎士の物語(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0022",
+   "logoScale": 1,
+   "verified": false,
+   "event": "不器用で滑稽で誠実な騎士の物語"
+  },
+  {
+   "id": "bgm_Eve_Story_019",
+   "name": "ハロウィンナイト～契約の証をここに～(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0017",
+   "logoScale": 1,
+   "verified": false,
+   "event": "ハロウィンナイト～契約の証をここに～"
+  },
+  {
+   "id": "bgm_Eve_Story_020",
+   "name": "出会いと冒険を祝して(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0032",
+   "logoScale": 1,
+   "verified": false,
+   "event": "出会いと冒険を祝して"
+  },
+  {
+   "id": "bgm_Eve_Story_021",
+   "name": "聖夜の奇跡？這い寄る青春！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0018",
+   "logoScale": 1,
+   "verified": false,
+   "event": "聖夜の奇跡？這い寄る青春！"
+  },
+  {
+   "id": "bgm_Eve_Story_022",
+   "name": "皇女たちに愉快な天使の祝福を(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0034",
+   "logoScale": 1,
+   "verified": false,
+   "event": "皇女たちに愉快な天使の祝福を"
+  },
+  {
+   "id": "bgm_Eve_Story_023",
+   "name": "か弱きうさぎよ、舞い踊れ(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0019",
+   "logoScale": 1,
+   "verified": false,
+   "event": "か弱きうさぎよ、舞い踊れ"
+  },
+  {
+   "id": "bgm_Eve_Story_024",
+   "name": "幸せを願う赤い宝石(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0022",
+   "logoScale": 1,
+   "verified": false,
+   "event": "幸せを願う赤い宝石"
+  },
+  {
+   "id": "bgm_Eve_Story_025",
+   "name": "騎士の集いし甘いお茶会(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0021",
+   "logoScale": 1,
+   "verified": false,
+   "event": "騎士の集いし甘いお茶会"
+  },
+  {
+   "id": "bgm_Eve_Story_026",
+   "name": "お雛様はアートの夢を見るか(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "お雛様はアートの夢を見るか"
+  },
+  {
+   "id": "bgm_Eve_Story_027",
+   "name": "D.C.IIコラボ　散らぬ桜が結びし縁(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0035",
+   "logoScale": 1,
+   "verified": false,
+   "event": "D.C.IIコラボ　散らぬ桜が結びし縁"
+  },
+  {
+   "id": "bgm_Eve_Story_028",
+   "name": "希望を賭けて！魂のオールイン！前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0023",
+   "logoScale": 1,
+   "verified": false,
+   "event": "希望を賭けて！魂のオールイン！前編"
+  },
+  {
+   "id": "bgm_Eve_Story_029",
+   "name": "希望を賭けて！魂のオールイン！後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0023",
+   "logoScale": 1,
+   "verified": false,
+   "event": "希望を賭けて！魂のオールイン！後編"
+  },
+  {
+   "id": "bgm_Eve_Story_031",
+   "name": "花嫁バトル？マリッジリングは誰がために(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0036",
+   "logoScale": 1,
+   "verified": false,
+   "event": "花嫁バトル？マリッジリングは誰がために"
+  },
+  {
+   "id": "bgm_Eve_Story_033",
+   "name": "願いの先に手が届くまで(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0026",
+   "logoScale": 1,
+   "verified": false,
+   "event": "願いの先に手が届くまで"
+  },
+  {
+   "id": "bgm_Eve_Story_035",
+   "name": "きらきらの夏よ永遠に！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0027",
+   "logoScale": 1,
+   "verified": false,
+   "event": "きらきらの夏よ永遠に！"
+  },
+  {
+   "id": "bgm_Eve_Story_037",
+   "name": "太陽ぴかぴか！世界照らせし光の四重奏(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0039",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太陽ぴかぴか！世界照らせし光の四重奏"
+  },
+  {
+   "id": "bgm_Eve_Story_040",
+   "name": "目指せ、自慢の１等賞！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0042",
+   "logoScale": 1,
+   "verified": false,
+   "event": "目指せ、自慢の１等賞！"
+  },
+  {
+   "id": "bgm_Eve_Story_041",
+   "name": "再会の祝宴は月の悪戯と共に(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0017",
+   "logoScale": 1,
+   "verified": false,
+   "event": "再会の祝宴は月の悪戯と共に"
+  },
+  {
+   "id": "bgm_Eve_Story_042",
+   "name": "聖女と天使と煌めく指輪(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0043",
+   "logoScale": 1,
+   "verified": false,
+   "event": "聖女と天使と煌めく指輪"
+  },
+  {
+   "id": "bgm_Eve_Story_043",
+   "name": "朝の月光は夜の陽光に笑む(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0043",
+   "logoScale": 1,
+   "verified": false,
+   "event": "朝の月光は夜の陽光に笑む"
+  },
+  {
+   "id": "bgm_Eve_Story_044",
+   "name": "SHUFFLE!コラボ　月に開きし異界の門(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0044",
+   "logoScale": 1,
+   "verified": false,
+   "event": "SHUFFLE!コラボ　月に開きし異界の門"
+  },
+  {
+   "id": "bgm_Eve_Story_045",
+   "name": "聖夜に掲ぐ革命の旗(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0034",
+   "logoScale": 1,
+   "verified": false,
+   "event": "聖夜に掲ぐ革命の旗"
+  },
+  {
+   "id": "bgm_Eve_Story_046",
+   "name": "巫女よ運べ、晴れやかなる元朝を(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0019",
+   "logoScale": 1,
+   "verified": false,
+   "event": "巫女よ運べ、晴れやかなる元朝を"
+  },
+  {
+   "id": "bgm_Eve_Story_047",
+   "name": "月で青春！失われた魔術を追え！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0043",
+   "logoScale": 1,
+   "verified": false,
+   "event": "月で青春！失われた魔術を追え！"
+  },
+  {
+   "id": "bgm_Eve_Story_048",
+   "name": "チョコレートホーム・スイートホーム(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0021",
+   "logoScale": 1,
+   "verified": false,
+   "event": "チョコレートホーム・スイートホーム"
+  },
+  {
+   "id": "bgm_Eve_Story_049",
+   "name": "ヤトちゃんのアルバイト挑戦記(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0043",
+   "logoScale": 1,
+   "verified": false,
+   "event": "ヤトちゃんのアルバイト挑戦記"
+  },
+  {
+   "id": "bgm_Eve_Story_050",
+   "name": "歩む道は幾重にも交わりて(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0022",
+   "logoScale": 1,
+   "verified": false,
+   "event": "歩む道は幾重にも交わりて"
+  },
+  {
+   "id": "bgm_Eve_Story_051",
+   "name": "D.C.IIコラボ　桜に響きし友愛の歌(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0035",
+   "logoScale": 1,
+   "verified": false,
+   "event": "D.C.IIコラボ　桜に響きし友愛の歌"
+  },
+  {
+   "id": "bgm_Eve_Story_052",
+   "name": "２つの指輪と竜の試練(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "２つの指輪と竜の試練"
+  },
+  {
+   "id": "bgm_Eve_Story_053",
+   "name": "天啓が導く慈愛と欲望・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0023",
+   "logoScale": 1,
+   "verified": false,
+   "event": "天啓が導く慈愛と欲望・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_054",
+   "name": "天啓が導く慈愛と欲望・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0023",
+   "logoScale": 1,
+   "verified": false,
+   "event": "天啓が導く慈愛と欲望・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_055",
+   "name": "小さき一歩は、いつか千の輝きへ(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0043",
+   "logoScale": 1,
+   "verified": false,
+   "event": "小さき一歩は、いつか千の輝きへ"
+  },
+  {
+   "id": "bgm_Eve_Story_056",
+   "name": "ハートフルなおもてニャし(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0046",
+   "logoScale": 1,
+   "verified": false,
+   "event": "ハートフルなおもてニャし"
+  },
+  {
+   "id": "bgm_Eve_Story_057",
+   "name": "微睡む影は、やがて光と手を取って(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "微睡む影は、やがて光と手を取って"
+  },
+  {
+   "id": "bgm_Eve_Story_058",
+   "name": "積み重ねた愛が花をひらく・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0036",
+   "logoScale": 1,
+   "verified": false,
+   "event": "積み重ねた愛が花をひらく・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_059",
+   "name": "積み重ねた愛が花をひらく・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0036",
+   "logoScale": 1,
+   "verified": false,
+   "event": "積み重ねた愛が花をひらく・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_060",
+   "name": "憧れに並び立つその日まで(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "憧れに並び立つその日まで"
+  },
+  {
+   "id": "bgm_Eve_Story_061",
+   "name": "恋と友情の波間に・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0027",
+   "logoScale": 1,
+   "verified": false,
+   "event": "恋と友情の波間に・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_062",
+   "name": "恋と友情の波間に・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0027",
+   "logoScale": 1,
+   "verified": false,
+   "event": "恋と友情の波間に・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_063",
+   "name": "祝福のカンパネラコラボ　新たな出会いは流星とともに(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0047",
+   "logoScale": 1,
+   "verified": false,
+   "event": "祝福のカンパネラコラボ　新たな出会いは流星とともに"
+  },
+  {
+   "id": "bgm_Eve_Story_064",
+   "name": "飛将は悩めど、忠義には恥じず(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "飛将は悩めど、忠義には恥じず"
+  },
+  {
+   "id": "bgm_Eve_Story_065",
+   "name": "愛しき者に、この想いを(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "愛しき者に、この想いを"
+  },
+  {
+   "id": "bgm_Eve_Story_066",
+   "name": "新時代のスタートライン・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0051",
+   "logoScale": 1,
+   "verified": false,
+   "event": "新時代のスタートライン・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_067",
+   "name": "新時代のスタートライン・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0051",
+   "logoScale": 1,
+   "verified": false,
+   "event": "新時代のスタートライン・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_068",
+   "name": "ハロウィン・サバイバル！～小さな魔女の大きな一歩～(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0017",
+   "logoScale": 1,
+   "verified": false,
+   "event": "ハロウィン・サバイバル！～小さな魔女の大きな一歩～"
+  },
+  {
+   "id": "bgm_Eve_Story_069",
+   "name": "刀振り合うも多生の縁(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "刀振り合うも多生の縁"
+  },
+  {
+   "id": "bgm_Eve_Story_070",
+   "name": "あかね色に染まる坂コラボ　出会いはあたたかなあかね色(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0049",
+   "logoScale": 1,
+   "verified": false,
+   "event": "あかね色に染まる坂コラボ　出会いはあたたかなあかね色"
+  },
+  {
+   "id": "bgm_Eve_Story_071",
+   "name": "プレゼントに祈りを込めて(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0018",
+   "logoScale": 1,
+   "verified": false,
+   "event": "プレゼントに祈りを込めて"
+  },
+  {
+   "id": "bgm_Eve_Story_072",
+   "name": "新たな年は実り豊かに(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0019",
+   "logoScale": 1,
+   "verified": false,
+   "event": "新たな年は実り豊かに"
+  },
+  {
+   "id": "bgm_Eve_Story_073",
+   "name": "ご覧あそばせ蠱惑の紋を(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "ご覧あそばせ蠱惑の紋を"
+  },
+  {
+   "id": "bgm_Eve_Story_074",
+   "name": "湯けむりに消えし衣の行方(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0026",
+   "logoScale": 1,
+   "verified": false,
+   "event": "湯けむりに消えし衣の行方"
+  },
+  {
+   "id": "bgm_Eve_Story_075",
+   "name": "めいっぱいの誘惑をあなたに(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0021",
+   "logoScale": 1,
+   "verified": false,
+   "event": "めいっぱいの誘惑をあなたに"
+  },
+  {
+   "id": "bgm_Eve_Story_076",
+   "name": "背教者と悪霊の啓示(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "背教者と悪霊の啓示"
+  },
+  {
+   "id": "bgm_Eve_Story_077",
+   "name": "憧れの青春と学園の日々・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0053",
+   "logoScale": 1,
+   "verified": false,
+   "event": "憧れの青春と学園の日々・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_078",
+   "name": "憧れの青春と学園の日々・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0053",
+   "logoScale": 1,
+   "verified": false,
+   "event": "憧れの青春と学園の日々・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_079",
+   "name": "不思議の森のメルヘンパーティー・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0054",
+   "logoScale": 1,
+   "verified": false,
+   "event": "不思議の森のメルヘンパーティー・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_080",
+   "name": "不思議の森のメルヘンパーティー・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0054",
+   "logoScale": 1,
+   "verified": false,
+   "event": "不思議の森のメルヘンパーティー・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_081",
+   "name": "失敗は愛しさのもと(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0055",
+   "logoScale": 1,
+   "verified": false,
+   "event": "失敗は愛しさのもと"
+  },
+  {
+   "id": "bgm_Eve_Story_082",
+   "name": "Piaキャロットへようこそ3!!コラボ　全てのお客様に、幸せと笑顔を!!(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0056",
+   "logoScale": 1,
+   "verified": false,
+   "event": "Piaキャロットへようこそ3!!コラボ　全てのお客様に、幸せと笑顔を!!"
+  },
+  {
+   "id": "bgm_Eve_Story_083",
+   "name": "花嫁たちはとこしえの愛を誓う・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0036",
+   "logoScale": 1,
+   "verified": false,
+   "event": "花嫁たちはとこしえの愛を誓う・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_084",
+   "name": "花嫁たちはとこしえの愛を誓う・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0054",
+   "logoScale": 1,
+   "verified": false,
+   "event": "花嫁たちはとこしえの愛を誓う・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_085",
+   "name": "立ちはだかるは計略と武勇(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0057",
+   "logoScale": 1,
+   "verified": false,
+   "event": "立ちはだかるは計略と武勇"
+  },
+  {
+   "id": "bgm_Eve_Story_086",
+   "name": "夏だ！プールだ！補習授業だ！？(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0027",
+   "logoScale": 1,
+   "verified": false,
+   "event": "夏だ！プールだ！補習授業だ！？"
+  },
+  {
+   "id": "bgm_Eve_Story_087",
+   "name": "天使と剣士のサマーバカンス・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0027",
+   "logoScale": 1,
+   "verified": false,
+   "event": "天使と剣士のサマーバカンス・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_088",
+   "name": "天使と剣士のサマーバカンス・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0027",
+   "logoScale": 1,
+   "verified": false,
+   "event": "天使と剣士のサマーバカンス・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_090",
+   "name": "がんばり屋さんもパジャマに着替えて(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0059",
+   "logoScale": 1,
+   "verified": false,
+   "event": "がんばり屋さんもパジャマに着替えて"
+  },
+  {
+   "id": "bgm_Eve_Story_092",
+   "name": "思い出は星よりもなお輝きて・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0061",
+   "logoScale": 1,
+   "verified": false,
+   "event": "思い出は星よりもなお輝きて・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_094",
+   "name": "思い出は星よりもなお輝きて・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0061",
+   "logoScale": 1,
+   "verified": false,
+   "event": "思い出は星よりもなお輝きて・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_096",
+   "name": "愛しき者たちと、希望を賭けて(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0064",
+   "logoScale": 1,
+   "verified": false,
+   "event": "愛しき者たちと、希望を賭けて"
+  },
+  {
+   "id": "bgm_Eve_Story_098",
+   "name": "燃えよ乙女、初雪をも溶かすほど(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0019",
+   "logoScale": 1,
+   "verified": false,
+   "event": "燃えよ乙女、初雪をも溶かすほど"
+  },
+  {
+   "id": "bgm_Eve_Story_100",
+   "name": "お家に帰るまでがましまろですコラボ　みんなの思い出に残るお菓子(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0053",
+   "logoScale": 1,
+   "verified": false,
+   "event": "お家に帰るまでがましまろですコラボ　みんなの思い出に残るお菓子"
+  },
+  {
+   "id": "bgm_Eve_Story_102",
+   "name": "鉄に宿りし騎士の想い(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0067",
+   "logoScale": 1,
+   "verified": false,
+   "event": "鉄に宿りし騎士の想い"
+  },
+  {
+   "id": "bgm_Eve_Story_104",
+   "name": "学び舎に咲く情熱の花・後編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0053",
+   "logoScale": 1,
+   "verified": false,
+   "event": "学び舎に咲く情熱の花・後編"
+  },
+  {
+   "id": "bgm_Eve_Story_106",
+   "name": "守り神の新たな目覚め(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0068",
+   "logoScale": 1,
+   "verified": false,
+   "event": "守り神の新たな目覚め"
+  },
+  {
+   "id": "bgm_Eve_Story_108",
+   "name": "新選組シェイプアップ列伝(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "新選組シェイプアップ列伝"
+  },
+  {
+   "id": "bgm_Eve_Story_110",
+   "name": "時を超え、託す想い(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "時を超え、託す想い"
+  },
+  {
+   "id": "bgm_Eve_Story_112",
+   "name": "愛と正義と勇気の、魔法天使れじぇくろ！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0039",
+   "logoScale": 1,
+   "verified": false,
+   "event": "愛と正義と勇気の、魔法天使れじぇくろ！"
+  },
+  {
+   "id": "bgm_Eve_Story_113",
+   "name": "常夏の楽園に想いを馳せて(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0027",
+   "logoScale": 1,
+   "verified": false,
+   "event": "常夏の楽園に想いを馳せて"
+  },
+  {
+   "id": "bgm_Eve_Story_114",
+   "name": "キミに熱いエールを(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "キミに熱いエールを"
+  },
+  {
+   "id": "bgm_10",
+   "name": "太古の遺跡探索クエスト(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0015",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太古の遺跡探索クエスト"
+  },
+  {
+   "id": "bgm_Eve_Equipment_002",
+   "name": "太古の遺跡探索クエスト(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0015",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太古の遺跡探索クエスト"
+  },
+  {
+   "id": "bgm_Eve_Equipment_003",
+   "name": "太古の遺跡探索クエスト(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0015",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太古の遺跡探索クエスト"
+  },
+  {
+   "id": "bgm_Eve_Equipment_004",
+   "name": "太古の遺跡探索クエスト(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0015",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太古の遺跡探索クエスト"
+  },
+  {
+   "id": "bgm_Eve_Equipment_005",
+   "name": "太古の遺跡探索クエスト(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0015",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太古の遺跡探索クエスト"
+  },
+  {
+   "id": "bgm_Eve_Equipment_006",
+   "name": "太古の遺跡探索クエスト(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0015",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太古の遺跡探索クエスト"
+  },
+  {
+   "id": "bgm_Eve_Equipment_007",
+   "name": "太古の遺跡探索クエスト(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0015",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太古の遺跡探索クエスト"
+  },
+  {
+   "id": "bgm_Eve_Equipment_008",
+   "name": "太古の遺跡探索クエスト(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0015",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太古の遺跡探索クエスト"
+  },
+  {
+   "id": "bgm_Eve_Equipment_009",
+   "name": "太古の遺跡探索クエスト(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0015",
+   "logoScale": 1,
+   "verified": false,
+   "event": "太古の遺跡探索クエスト"
+  },
+  {
+   "id": "bgm_Eve_Slot_001",
+   "name": "れじぇスロ！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_battle_0008",
+   "logoScale": 1,
+   "verified": false,
+   "event": "れじぇスロ！"
+  },
+  {
+   "id": "bgm_Eve_Story_030",
+   "name": "欠けた世界の放浪記・I〜小さき者への祝福〜(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "欠けた世界の放浪記・I〜小さき者への祝福〜"
+  },
+  {
+   "id": "bgm_Eve_Story_032",
+   "name": "欠けた世界の放浪記・Ⅱ〜深淵に生まれし綻び〜(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "欠けた世界の放浪記・Ⅱ〜深淵に生まれし綻び〜"
+  },
+  {
+   "id": "bgm_Eve_Story_034",
+   "name": "欠けた世界の放浪記・Ⅲ〜英雄生まれし風の王国〜(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "欠けた世界の放浪記・Ⅲ〜英雄生まれし風の王国〜"
+  },
+  {
+   "id": "bgm_Eve_Story_036",
+   "name": "欠けた世界の放浪記・Ⅳ〜時を超えし約束〜(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "欠けた世界の放浪記・Ⅳ〜時を超えし約束〜"
+  },
+  {
+   "id": "bgm_Eve_Story_038",
+   "name": "欠けた世界の放浪記・Ⅴ〜巡り回る時の中で〜(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "欠けた世界の放浪記・Ⅴ〜巡り回る時の中で〜"
+  },
+  {
+   "id": "bgm_Eve_Story_039",
+   "name": "欠けた世界の放浪記・Ⅵ〜そして繋がりゆく欠片たち〜(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "欠けた世界の放浪記・Ⅵ〜そして繋がりゆく欠片たち〜"
+  },
+  {
+   "id": "bgm_Eve_Story_089",
+   "name": "真夏の煌めき！海と夜空と三つの世界！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0058",
+   "logoScale": 1,
+   "verified": false,
+   "event": "真夏の煌めき！海と夜空と三つの世界！"
+  },
+  {
+   "id": "bgm_Eve_Story_091",
+   "name": "迷子の騎士と予言の魔術師(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0060",
+   "logoScale": 1,
+   "verified": false,
+   "event": "迷子の騎士と予言の魔術師"
+  },
+  {
+   "id": "bgm_Eve_Story_093",
+   "name": "思い出は星よりもなお輝きて・中編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0061",
+   "logoScale": 1,
+   "verified": false,
+   "event": "思い出は星よりもなお輝きて・中編"
+  },
+  {
+   "id": "bgm_Eve_Story_095",
+   "name": "アクマで悪魔ですから(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0063",
+   "logoScale": 1,
+   "verified": false,
+   "event": "アクマで悪魔ですから"
+  },
+  {
+   "id": "bgm_Eve_Story_097",
+   "name": "白き手に愛を乗せて(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0018",
+   "logoScale": 1,
+   "verified": false,
+   "event": "白き手に愛を乗せて"
+  },
+  {
+   "id": "bgm_Eve_Story_099",
+   "name": "彼方の記憶と真実の絆(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0065",
+   "logoScale": 1,
+   "verified": false,
+   "event": "彼方の記憶と真実の絆"
+  },
+  {
+   "id": "bgm_Eve_Story_101",
+   "name": "ノーマル・ノーブル・バレンタイン(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0021",
+   "logoScale": 1,
+   "verified": false,
+   "event": "ノーマル・ノーブル・バレンタイン"
+  },
+  {
+   "id": "bgm_Eve_Story_103",
+   "name": "学び舎に咲く情熱の花・前編(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0053",
+   "logoScale": 1,
+   "verified": false,
+   "event": "学び舎に咲く情熱の花・前編"
+  },
+  {
+   "id": "bgm_Eve_Story_105",
+   "name": "二つで一つの宝物(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0068",
+   "logoScale": 1,
+   "verified": false,
+   "event": "二つで一つの宝物"
+  },
+  {
+   "id": "bgm_Eve_Story_107",
+   "name": "願いを胸に、望む明日を(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "願いを胸に、望む明日を"
+  },
+  {
+   "id": "bgm_Eve_Story_109",
+   "name": "深淵のジューンブライド(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0036",
+   "logoScale": 1,
+   "verified": false,
+   "event": "深淵のジューンブライド"
+  },
+  {
+   "id": "bgm_Eve_Story_111",
+   "name": "アクアリウム・ショータイム！(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0027",
+   "logoScale": 1,
+   "verified": false,
+   "event": "アクアリウム・ショータイム！"
+  },
+  {
+   "id": "bgm_Eve_Story_115",
+   "name": "遥けき時を想う(BGM のみ)",
+   "background": "",
+   "bgm": "bgm_page_0016",
+   "logoScale": 1,
+   "verified": false,
+   "event": "遥けき時を想う"
+  }
+ ]
+}

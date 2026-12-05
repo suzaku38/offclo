@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理ページ</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5f6b7a; --line: #dde1e8;
+    --accent: #2563eb; --accent-text: #ffffff; --danger: #b42318; --ok: #1a7f4b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --card: #1b2029; --text: #e7eaf0; --muted: #98a2b3; --line: #2d3442;
+      --accent: #5b8def; --accent-text: #0b1020; --danger: #f97066; --ok: #4ade80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.lead { margin: 0 0 20px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 1rem; margin: 0 0 10px; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .actions p { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); padding: 9px 16px; cursor: pointer; background: var(--card); color: var(--text); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  button.danger { color: var(--danger); border-color: var(--danger); }
+  button:disabled { opacity: .5; cursor: default; }
+  #message { min-height: 1.6em; margin-top: 12px; font-size: .95rem; }
+  #message.ok { color: var(--ok); }
+  #message.error { color: var(--danger); }
+  small { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>管理ページ</h1>
+  <p class="lead">このPCからだけ使えます。操作したあとは、ゲームを再読み込みして、ログインし直してください。</p>
+
+  <section class="card">
+    <h2>現在の状態</h2>
+    <dl>
+      <dt>所持キャラ(メイン)</dt><dd id="ownedMain">-</dd>
+      <dt>所持キャラ(サポート)</dt><dd id="ownedSupport">-</dd>
+      <dt>うち、このサーバーで追加した分</dt><dd id="added">-</dd>
+      <dt>入手できるキャラの総数</dt><dd id="grantable">-</dd>
+      <dt>まだ持っていないキャラ</dt><dd id="notOwned">-</dd>
+      <dt>追加で既読にしたキャラストーリー</dt><dd id="stories">-</dd>
+      <dt>ガチャを引いたグループ数</dt><dd id="gachaGroups">-</dd>
+      <dt>好感度をそろえているレベル</dt><dd id="favorability">-</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>キャラビューア</h2>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:.92rem">キャラの立ち絵とSDイラストを、アニメーション(表情差分を含む)つきで見られます。</p>
+    <a href="/admin/viewer" style="display:inline-block;padding:9px 16px;border-radius:8px;background:var(--accent);color:var(--accent-text);text-decoration:none;font-weight:600">ビューアを開く</a>
+  </section>
+  <section class="card">
+    <h2>タイトル画面</h2>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:.92rem">選んで保存すると、data/config.json の title に書きます(サーバーの再起動は不要。ゲームはタイトル画面を開き直すと反映)。「未確認」は、表示できるかまだ確かめていないものです。</p>
+    <div class="row">
+      <select id="titlePreset" style="flex:1;min-width:0;padding:8px"></select>
+      <button id="titleSave" class="primary">保存</button>
+    </div>
+    <p id="titleNow" style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">-</p>
+  </section>
+  <section class="card">
+    <h2>言語(マスターデータ)</h2>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:.92rem">キャラ名・スキル・アイテム・クエスト名などの文章が変わります。ボタンなどの画面の部品とシナリオは日本語のままです。ゲームはタイトル画面からやり直すと、マスターデータを読み直します。</p>
+    <div class="row">
+      <select id="langSelect" style="flex:1;min-width:0;padding:8px"></select>
+      <button id="langSave" class="primary">保存</button>
+    </div>
+    <p id="langNow" style="margin:10px 0 0;font-size:.9rem;color:var(--muted)">-</p>
+  </section>
+  <section class="card actions">
+    <h2>操作</h2>
+    <p>未所持のキャラを、すべて追加します(レベル1・限界突破3で、初期スキルを付けます)。所持済みのキャラは変わりません。</p>
+    <div class="row">
+      <button id="grant" class="primary">全キャラを付与</button>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <p>所持している全キャラ(これから増えるキャラも含む)の好感度を、指定したレベル以上にそろえます。能力値も、好感度の分だけ上がります。すでに高いキャラは変わりません。</p>
+    <div class="row">
+      <label>好感度 Lv <input id="favLevel" type="number" min="1" value="20" style="width:5em;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)"></label>
+      <button id="favSet" class="primary">そろえる</button>
+      <button id="favClear">解除</button>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <p>ガチャで増えたキャラ、一括付与したキャラ、追加の既読、ガチャ履歴を消して、最初の状態に戻します。</p>
+    <div class="row">
+      <button id="reset" class="danger">状態をリセット</button>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <p>クラスアップ(試験用): キャラIDを指定すると、次の段階に必要な素材・ゴールドと、手持ちの数を表示します。足りない分は「不足分を補う」で、必要数まで増やします(ライブのアカウントには影響しません)。</p>
+    <div class="row">
+      <label>キャラID <input id="cuChar" type="text" value="Ch001303108" style="width:10em;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)"></label>
+      <button id="cuInfo">費用を表示</button>
+      <button id="cuTop" class="primary">不足分を補う</button>
+      <button id="cuReset">クラスを元に戻す</button>
+    </div>
+    <pre id="cuOut" style="margin:8px 0 0;white-space:pre-wrap;font-size:.85rem;color:var(--muted)"></pre>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <p>限界突破(試験用): フラグメントを、指定した個数にします(全キャラ分)。ゲームの限界突破の画面で、上げられるようになります。上げた限界突破は「限界突破を元に戻す」で取り消せます。</p>
+    <div class="row">
+      <label>フラグメントの個数 <input id="fragAmount" type="number" min="0" value="300" style="width:6em;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)"></label>
+      <button id="fragSet" class="primary">全キャラ分を付与</button>
+      <button id="breakReset">限界突破を元に戻す</button>
+    </div>
+    <p style="margin:8px 0 16px"><small id="breakStatus">-</small></p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <p>エンゲージ(試験用): 素材 6 種を、指定した個数にします(1キャラに必要なのは、約 800 個ずつ。ライブのアカウントには影響しません)。エンゲージのあとに、もう一度試したいときは「取り消し」を押します。</p>
+    <div class="row">
+      <label>素材の個数 <input id="engAmount" type="number" min="0" value="9999" style="width:6em;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)"></label>
+      <button id="engSet" class="primary">素材を付与</button>
+      <button id="engReset">エンゲージを取り消し</button>
+    </div>
+    <p style="margin:8px 0 0"><small id="engStatus">-</small></p>
+    <div id="message" role="status"></div>
+  </section>
+
+  <small>保存先: <span id="stateFile">data/state/user_state.json</span></small>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const message = (text, kind) => { const el = $('message'); el.textContent = text; el.className = kind || ''; };
+
+  function render(s) {
+    $('ownedMain').textContent = s.owned.main + ' 体';
+    $('ownedSupport').textContent = s.owned.support + ' 体';
+    $('added').textContent = 'メイン ' + s.added.main + ' / サポート ' + s.added.support;
+    $('grantable').textContent = s.grantableTotal + ' 体';
+    $('notOwned').textContent = s.notOwned + ' 体';
+    $('stories').textContent = s.storyReadAdded + ' 件';
+    $('gachaGroups').textContent = s.gachaGroupsPlayed + ' 件';
+    $('favorability').textContent = s.minFavorability ? 'Lv ' + s.minFavorability + ' 以上' : '指定なし';
+    $('favLevel').max = s.favoriteMaxLevel;
+    $('stateFile').textContent = s.stateFile;
+    if ($('cuOut') && s.classUpAdded != null && !$('cuOut').textContent) $('cuOut').textContent = 'このサーバーでクラスを上げたキャラ: ' + s.classUpAdded + ' 体';
+    if ($('breakStatus')) $('breakStatus').textContent = 'このサーバーで限界突破を上げたキャラ: ' + (s.breakLimitAdded || 0) + ' 体';
+    if (s.engageMaterials) $('engStatus').textContent = '素材: ' + Object.keys(s.engageMaterials).map((k) => k.replace('Item_Engage_Material_', '') + '=' + s.engageMaterials[k]).join(' / ') + '  ・ このサーバーでエンゲージした数: ' + s.engagedAdded;
+  }
+
+  async function api(path, method, body) {
+    const res = await fetch('/admin/api/' + path, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function refresh() {
+    try { render(await api('status')); } catch (e) { message('状態を取得できませんでした: ' + e.message, 'error'); }
+  }
+
+  async function run(button, path, confirmText, doneText, body) {
+    if (confirmText && !confirm(confirmText)) return;
+    button.disabled = true;
+    message('実行中...');
+    try {
+      const r = await api(path, 'POST', body);
+      render(r.status);
+      message(doneText(r), 'ok');
+    } catch (e) {
+      message('失敗しました: ' + e.message, 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  $('grant').addEventListener('click', () => run($('grant'), 'grant_all',
+    '未所持のキャラをすべて追加します。よろしいですか?',
+    (r) => '追加しました: メイン ' + r.granted.main + ' 体 / サポート ' + r.granted.support + ' 体(計 ' + r.granted.total + ' 体)'));
+  $('favSet').addEventListener('click', () => {
+    const level = Number($('favLevel').value);
+    run($('favSet'), 'favorability', '全キャラの好感度を Lv' + level + ' 以上にそろえます。よろしいですか?',
+      () => '好感度を Lv' + level + ' 以上にそろえました', { level });
+  });
+  $('favClear').addEventListener('click', () => run($('favClear'), 'favorability', null, () => '好感度の指定を解除しました', { level: 0 }));
+  const cuText = (r) => r.error ? r.error : `${r.name}(${r.character_id}) クラス ${r.level} → ${r.next}(${r.className})\n` + r.items.map((i) => `  ${i.id}: 必要 ${i.amount.toLocaleString()} / 手持ち ${i.have.toLocaleString()}` + (i.short ? `  ← 不足 ${i.short.toLocaleString()}` : '')).join('\n') + (r.added ? '\n\n補いました: ' + (r.added.length ? r.added.map((a) => a.id + ' +' + a.added.toLocaleString()).join(', ') : '(不足なし)') : '');
+  $('cuInfo').addEventListener('click', async () => { try { const r = await (await fetch('/admin/api/classup_info?character_id=' + encodeURIComponent($('cuChar').value.trim()))).json(); $('cuOut').textContent = cuText(r); } catch (e) { $('cuOut').textContent = '失敗: ' + e.message; } });
+  $('cuTop').addEventListener('click', async () => { try { const res = await fetch('/admin/api/classup_materials', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ character_id: $('cuChar').value.trim() }) }); const r = await res.json(); $('cuOut').textContent = res.ok ? cuText(r) : (r.error || 'HTTP ' + res.status); if (res.ok) render(r.status); } catch (e) { $('cuOut').textContent = '失敗: ' + e.message; } });
+  $('cuReset').addEventListener('click', () => run($('cuReset'), 'classup_reset', 'このサーバーで上げたクラスを、すべて元に戻します。よろしいですか?', () => 'クラスを元に戻しました', {}));
+  $('fragSet').addEventListener('click', () => { const amount = Number($('fragAmount').value); run($('fragSet'), 'fragments', 'すべてのキャラのフラグメントを ' + amount + ' 個にします。よろしいですか?', (r) => 'フラグメントを ' + amount + ' 個にしました(' + r.changed + ' 種)。ゲームを再読み込みしてください', { amount }); });
+  $('breakReset').addEventListener('click', () => run($('breakReset'), 'break_reset', 'このサーバーで上げた限界突破を、すべて元に戻します。よろしいですか?', () => '限界突破を元に戻しました', {}));
+  $('engSet').addEventListener('click', () => { const amount = Number($('engAmount').value); run($('engSet'), 'engage_materials', null, () => 'エンゲージ素材を ' + amount + ' 個にしました。ゲームを再読み込みしてください', { amount }); });
+  $('engReset').addEventListener('click', () => run($('engReset'), 'engage_reset', 'このサーバーでしたエンゲージを、すべて取り消します。よろしいですか?', () => 'エンゲージを取り消しました', {}));
+  $('reset').addEventListener('click', () => run($('reset'), 'reset',
+    'ガチャ・一括付与・既読の保存状態をすべて消して、最初に戻します。よろしいですか?',
+    () => '最初の状態に戻しました'));
+
+  // Title screen preset
+  async function loadTitle(info) {
+    try {
+      const t = info || await api('title');
+      const sel = $('titlePreset');
+      sel.innerHTML = '';
+      const groups = {};
+      for (const p of t.presets) (groups[p.group] = groups[p.group] || []).push(p);
+      for (const [g, list] of Object.entries(groups)) {
+        const og = document.createElement('optgroup'); og.label = g;
+        for (const p of list) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name + (p.verified ? '' : ' *'); og.appendChild(o); }
+        sel.appendChild(og);
+      }
+      if (t.current.preset) sel.value = t.current.preset;
+      $('titleNow').textContent = '今の設定: ' + (t.current.preset ? 'プリセット ' + t.current.preset : (Object.keys(t.current).length ? '個別の値' : '既定')) + ' / 背景 ' + (t.resolved.background || '(既定)') + '・BGM ' + (t.resolved.bgm || '(既定)') + '・ロゴ ' + t.resolved.logoScale;
+    } catch (e) { $('titleNow').textContent = '読み込めませんでした: ' + e.message; }
+  }
+  $('titleSave').addEventListener('click', async () => {
+    try {
+      const res = await fetch('/admin/api/title', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ preset: $('titlePreset').value }) });
+      const r = await res.json();
+      if (!res.ok) { message(r.error || 'HTTP ' + res.status, 'error'); return; }
+      loadTitle(r);
+      message('タイトル画面を「' + $('titlePreset').selectedOptions[0].textContent + '」にしました。ゲームでタイトル画面を開き直してください');
+    } catch (e) { message('保存できませんでした: ' + e.message, 'error'); }
+  });
+  loadTitle();
+
+  // Master data language
+  async function loadLang(info) {
+    try {
+      const t = info || await api('language');
+      const sel = $('langSelect');
+      sel.innerHTML = '';
+      for (const l of t.languages) { const o = document.createElement('option'); o.value = l.id; o.textContent = l.name + (l.available ? '' : '(未作成)'); o.disabled = !l.available; sel.appendChild(o); }
+      sel.value = t.current;
+      $('langNow').textContent = '今の設定: ' + t.current + ' / 配っているマスターデータ ' + (t.masterGuid || '-');
+    } catch (e) { $('langNow').textContent = '読み込めませんでした: ' + e.message; }
+  }
+  $('langSave').addEventListener('click', async () => {
+    try {
+      const res = await fetch('/admin/api/language', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ language: $('langSelect').value }) });
+      const r = await res.json();
+      if (!res.ok) { message(r.error || 'HTTP ' + res.status, 'error'); return; }
+      loadLang(r);
+      message('言語を「' + $('langSelect').selectedOptions[0].textContent + '」にしました。ゲームをタイトル画面からやり直してください');
+    } catch (e) { message('保存できませんでした: ' + e.message, 'error'); }
+  });
+  loadLang();
+
+  refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Lines to add to the phone's (Android) hosts. 192.168.0.10 is an example:
+# replace it with your PC's LAN address (run ipconfig on the PC and look for "IPv4 Address").
+# When the PC's address changes, rewrite these (fixing the PC's address on the router is recommended).
+# tools/lan_dns.js reads only the host names from this file; it answers with the PC's address automatically.
+#
+# Server: add "lan": true to data/config.json and restart it (by default it accepts connections from the PC only)
+# URL to play (Chrome):  https://front.legend-clover.net/ifr.html
+# Certificate: install the PC's ssl/ca.crt on the phone as a "CA certificate" (never copy ssl/ca.key)
+192.168.0.10 front.legend-clover.net
+192.168.0.10 misc.legend-clover.net
+192.168.0.10 asset.legend-clover.net
+192.168.0.10 pcr.legend-clover.net
+192.168.0.10 pcg.legend-clover.net
+192.168.0.10 master.legend-clover.net
+192.168.0.10 notification.legend-clover.net
+# Keep the chat screen from freezing when opened (lib/pubsub.js)
+192.168.0.10 realtime-pubsub-prod.dev-alter.net

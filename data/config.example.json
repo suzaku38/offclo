@@ -1,0 +1,15 @@
+{
+  "masterGuid": null,
+  "language": "ja",
+  "acquisitionOrderByName": true,
+  "lan": false,
+  "title": {
+    "preset": "title_fiveanniversary_01"
+  },
+  "assets": {
+    "public": "public",
+    "masterZip": "files",
+    "masterCsv": "data/master_csv",
+    "pcResource": "legeclox_cl/legeclox_cl_Data/resource"
+  }
+}

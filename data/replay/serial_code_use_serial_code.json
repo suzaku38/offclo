@@ -1,0 +1,22 @@
+{
+ "endpoint": "serial_code/use_serial_code",
+ "entries": [
+  {
+   "sig": "code=000000000000",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "code": "000000000000"
+   },
+   "fullRequest": {
+    "code": "000000000000"
+   },
+   "response": {
+    "result": {
+     "item_format_list": null,
+     "error_code": 1
+    }
+   }
+  }
+ ]
+}

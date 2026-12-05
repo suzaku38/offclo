@@ -1,0 +1,317 @@
+{
+ "endpoint": "tutorial/progress",
+ "entries": [
+  {
+   "sig": "tutorialProgressType=2",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "tutorialProgressType": 2
+   },
+   "fullRequest": {
+    "tutorialProgressType": 2
+   },
+   "response": {
+    "result": {
+     "TutorialProgress": {
+      "Stage": 2,
+      "TutorialEndTime": 946652400
+     },
+     "player_all_asset": []
+    }
+   }
+  },
+  {
+   "sig": "tutorialProgressType=4",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "tutorialProgressType": 4
+   },
+   "fullRequest": {
+    "tutorialProgressType": 4
+   },
+   "response": {
+    "result": {
+     "TutorialProgress": {
+      "Stage": 4,
+      "TutorialEndTime": 946652400
+     },
+     "player_all_asset": {
+      "SupportCharacter": [
+       {
+        "id": 146848229,
+        "player_account_id": 10000001,
+        "master_character_id": "Ch004900204",
+        "LinkedCharacterType": 0,
+        "LinkedCharacterId": "0",
+        "master_status_code": "ユーザ用サポート1",
+        "level": 2,
+        "exp": 10,
+        "break_limit": 2,
+        "DateOfAcquisition": 1793165971,
+        "favorability_level": 1,
+        "favorability_exp": 0,
+        "class_level": 0,
+        "is_new": true,
+        "battle_join_count": 0,
+        "StatusList": {
+         "TotalStatus": {
+          "Hp": 778,
+          "PhysicalAttack": 38,
+          "PhysicalDefence": 34,
+          "MagicalAttack": 66,
+          "MagicalDefence": 34,
+          "Technique": 6,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "CharacterLevelStatus": {
+          "Hp": 504,
+          "PhysicalAttack": 30,
+          "PhysicalDefence": 23,
+          "MagicalAttack": 39,
+          "MagicalDefence": 22,
+          "Technique": 1,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "CurrentBreakLimitStatus": {
+          "Hp": 274,
+          "PhysicalAttack": 8,
+          "PhysicalDefence": 11,
+          "MagicalAttack": 27,
+          "MagicalDefence": 12,
+          "Technique": 5,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "TrainingBoardStatusValue": {
+          "Hp": 0,
+          "PhysicalAttack": 0,
+          "PhysicalDefence": 0,
+          "MagicalAttack": 0,
+          "MagicalDefence": 0,
+          "Technique": 0,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "MemoryBookStatusPercent": {
+          "Hp": 0,
+          "PhysicalAttack": 0,
+          "PhysicalDefence": 0,
+          "MagicalAttack": 0,
+          "MagicalDefence": 0,
+          "Technique": 0,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "TrainingBoardStatusPercent": {
+          "Hp": 0,
+          "PhysicalAttack": 0,
+          "PhysicalDefence": 0,
+          "MagicalAttack": 0,
+          "MagicalDefence": 0,
+          "Technique": 0,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "MasterRankStatusPercent": {
+          "Hp": 0,
+          "PhysicalAttack": 0,
+          "PhysicalDefence": 0,
+          "MagicalAttack": 0,
+          "MagicalDefence": 0,
+          "Technique": 0,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "LegendMasteryStatusPercent": {
+          "Hp": 0,
+          "PhysicalAttack": 0,
+          "PhysicalDefence": 0,
+          "MagicalAttack": 0,
+          "MagicalDefence": 0,
+          "Technique": 0,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "FavorabilityStatus": {
+          "Hp": 0,
+          "PhysicalAttack": 0,
+          "PhysicalDefence": 0,
+          "MagicalAttack": 0,
+          "MagicalDefence": 0,
+          "Technique": 0,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "ClassUpStatus": {
+          "Hp": 0,
+          "PhysicalAttack": 0,
+          "PhysicalDefence": 0,
+          "MagicalAttack": 0,
+          "MagicalDefence": 0,
+          "Technique": 0,
+          "PhysicalAndMagicalAttack": 0
+         },
+         "total_base_status": {
+          "Hp": 778,
+          "PhysicalAttack": 38,
+          "PhysicalDefence": 34,
+          "MagicalAttack": 66,
+          "MagicalDefence": 34,
+          "Technique": 6,
+          "PhysicalAndMagicalAttack": 0
+         }
+        },
+        "additional_status": {
+         "Hp": 0,
+         "PhysicalAttack": 0,
+         "PhysicalDefence": 0,
+         "MagicalAttack": 0,
+         "MagicalDefence": 0,
+         "Technique": 0,
+         "PhysicalAndMagicalAttack": 0
+        },
+        "CharaBattlePower": 368,
+        "additional_link_soldier_type_list": []
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "sig": "tutorialProgressType=6",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "tutorialProgressType": 6
+   },
+   "fullRequest": {
+    "tutorialProgressType": 6
+   },
+   "response": {
+    "result": {
+     "TutorialProgress": {
+      "Stage": 6,
+      "TutorialEndTime": 946652400
+     },
+     "player_all_asset": []
+    }
+   }
+  },
+  {
+   "sig": "tutorialProgressType=8",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "tutorialProgressType": 8
+   },
+   "fullRequest": {
+    "tutorialProgressType": 8
+   },
+   "response": {
+    "result": {
+     "TutorialProgress": {
+      "Stage": 8,
+      "TutorialEndTime": 946652400
+     },
+     "player_all_asset": []
+    }
+   }
+  },
+  {
+   "sig": "tutorialProgressType=10",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "tutorialProgressType": 10
+   },
+   "fullRequest": {
+    "tutorialProgressType": 10
+   },
+   "response": {
+    "result": {
+     "TutorialProgress": {
+      "Stage": 10,
+      "TutorialEndTime": 946652400
+     },
+     "player_all_asset": []
+    }
+   }
+  },
+  {
+   "sig": "tutorialProgressType=12",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "tutorialProgressType": 12
+   },
+   "fullRequest": {
+    "tutorialProgressType": 12
+   },
+   "response": {
+    "result": {
+     "TutorialProgress": {
+      "Stage": 12,
+      "TutorialEndTime": 946652400
+     },
+     "player_all_asset": []
+    }
+   }
+  },
+  {
+   "sig": "tutorialProgressType=13",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "tutorialProgressType": 13
+   },
+   "fullRequest": {
+    "tutorialProgressType": 13
+   },
+   "response": {
+    "result": {
+     "TutorialProgress": {
+      "Stage": 13,
+      "TutorialEndTime": 946652400
+     },
+     "player_all_asset": []
+    }
+   }
+  },
+  {
+   "sig": "tutorialProgressType=14",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "tutorialProgressType": 14
+   },
+   "fullRequest": {
+    "tutorialProgressType": 14
+   },
+   "response": {
+    "result": {
+     "TutorialProgress": {
+      "Stage": 14,
+      "TutorialEndTime": 946652400
+     },
+     "player_all_asset": []
+    }
+   }
+  },
+  {
+   "sig": "tutorialProgressType=15",
+   "keySig": "",
+   "method": "POST",
+   "request": {
+    "tutorialProgressType": 15
+   },
+   "fullRequest": {
+    "tutorialProgressType": 15
+   },
+   "response": {
+    "result": {
+     "TutorialProgress": {
+      "Stage": 15,
+      "TutorialEndTime": 946652400
+     },
+     "player_all_asset": []
+    }
+   }
+  }
+ ]
+}
