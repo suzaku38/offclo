@@ -69,23 +69,30 @@ npm install
 
 ### 2. Download the assets
 
-Download the asset archive from Google Drive: *([Link](https://drive.google.com/file/d/1T3qWctQlnL2qTuodxuXaXUAiPod9t5B5/view?usp=drive_link))*
+Download the asset archive (`offclo-assets.7z`, about 11 GB; ~16 GB extracted) from Google Drive: *([Link](https://drive.google.com/file/d/1T3qWctQlnL2qTuodxuXaXUAiPod9t5B5/view?usp=drive_link))*
 
-Extract it into the `public` folder. When you are done, the folder should look like this:
+You need [7-Zip](https://www.7-zip.org/), or another tool that opens `.7z` files, to extract it.
+Extract it **at the `offclo` folder** (the folder that holds `server.js`), **not** inside `public`.
+The archive adds the game client under `public/`, the master data zips under `files/`, and the extracted master data under `data/master_csv/`.
+
+When you are done, the folder should look like this:
 
 ```
 offclo/
 ├─ server.js
 ├─ lib/
-├─ data/
 ├─ tools/
+├─ files/                ← master data zips (from the archive)
+│   └─ <GUID>.zip
+├─ data/
+│   └─ master_csv/       ← master data, extracted (from the archive)
 └─ public/
-   ├─ ifr.html
-   ├─ pcr/
-   ├─ pcg/
-   ├─ Build/
-   ├─ StreamingAssets/
-   └─ v1/          ← already in this repository, do not delete
+   ├─ ifr.html           ← from the archive
+   ├─ pcr/               ← from the archive
+   ├─ pcg/               ← from the archive
+   ├─ Build/             ← from the archive
+   ├─ StreamingAssets/   ← from the archive
+   └─ v1/                ← already in this repository, do not delete
 ```
 
 **Keeping the assets somewhere else.** To store the assets in another folder or on another drive:
