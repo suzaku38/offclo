@@ -214,3 +214,6 @@ By default, the server accepts connections from your PC only. To play from a pho
 
 The server code in this repository is provided as-is, for personal and preservation use.
 All game content belongs to its respective rights holders and is not distributed here.
+
+## Community
+[Discord](https://discord.gg/AmVB5hBpV)
