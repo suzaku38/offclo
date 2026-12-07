@@ -69,7 +69,7 @@ npm install
 
 ### 2. Download the assets
 
-Download the asset archive from MEGA: *(link coming soon)*
+Download the asset archive from Google Drive: *([Link](https://drive.google.com/file/d/1T3qWctQlnL2qTuodxuXaXUAiPod9t5B5/view?usp=drive_link))*
 
 Extract it into the `public` folder. When you are done, the folder should look like this:
 
