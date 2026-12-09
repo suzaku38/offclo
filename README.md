@@ -1,13 +1,13 @@
 # Offclo
 
-An offline server for **Legend Clover**, a tactical RPG.
+An offline server for a tactical RPG.
 It answers the game client's API calls locally, so you can keep playing on your own PC without the official servers.
 
 - **Offline mode only.** There is no account system, and the game never connects to the official servers.
 - **Social features are disabled:** friends, world chat and guilds.
 - Game assets are **not** included in this repository (see [Installation](#installation)).
 
-> This is an unofficial fan project. It is not affiliated with, endorsed by, or connected to the developers or publishers of Legend Clover.
+> This is an unofficial fan project. It is not affiliated with, endorsed by, or connected to the developers or publishers.
 
 ---
 
