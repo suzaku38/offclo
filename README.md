@@ -16,6 +16,7 @@ It answers the game client's API calls locally, so you can keep playing on your 
 - Main quests: read the story and play the battles
 - Daily quests (including skip)
 - Gacha (draw rates follow the original rate tables)
+- Free gacha: a free 10-pull gacha with 1 guaranteed SSR, unlimited and with no cost, based on the giveaway gacha held before the service ended. Characters from collaborations are not included. SSR rate is 30% (15% Main + 15% Support), 3x the original free gacha
 - Character stories
 - Equipment enhancement (level up, limit break, enchant)
 
@@ -163,7 +164,9 @@ The included tool creates a private certificate authority (CA) just for your PC,
    The CA can only sign certificates for the game's host names and for private network addresses (such as `192.168.x.x`).
    Even if `ca.key` leaked, it could not be used to impersonate other websites.
 
-2. Make Windows trust your CA. In PowerShell, from the repository folder:
+2. Make Windows trust your CA.
+   Open PowerShell in the repository folder: in File Explorer, open the folder that contains `server_start.bat`, click the address bar, type `powershell`, and press Enter.
+   Then run:
 
    ```powershell
    Import-Certificate -FilePath .\ssl\ca.crt -CertStoreLocation Cert:\CurrentUser\Root

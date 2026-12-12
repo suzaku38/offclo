@@ -37,9 +37,9 @@ for (let i = 0; i < argv.length; i++) {
         const src = fs.readFileSync(__filename, 'utf8');
         console.log(src.slice(src.indexOf('/*') + 2, src.indexOf('*/')).split('\n').map((l) => l.replace(/^ ?\* ?/, '')).join('\n').trim());
         process.exit(0);
-    } else { console.error('不明なオプション: ' + a); process.exit(2); }
+    } else { console.error('Unknown option: ' + a); process.exit(2); }
 }
-if (!Number.isInteger(opt.days) || opt.days < 1) { console.error('--days が正しくありません'); process.exit(2); }
+if (!Number.isInteger(opt.days) || opt.days < 1) { console.error('Invalid --days value'); process.exit(2); }
 
 // ---------- find OpenSSL ----------
 function findOpenssl() {
@@ -51,10 +51,10 @@ function findOpenssl() {
     return null;
 }
 const openssl = findOpenssl();
-if (!openssl) { console.error('OpenSSL が見つかりません。インストールして、PATH に通してください。'); process.exit(1); }
+if (!openssl) { console.error('OpenSSL was not found. Install Git for Windows or OpenSSL, or add openssl.exe to your PATH.'); process.exit(1); }
 function run(args, label) {
     const r = spawnSync(openssl, args, { encoding: 'utf8', cwd: SSL });
-    if (r.status !== 0) { console.error(`OpenSSL の実行に失敗しました(${label}):\n${r.stderr || r.stdout}`); process.exit(1); }
+    if (r.status !== 0) { console.error(`OpenSSL failed (${label}):\n${r.stderr || r.stdout}`); process.exit(1); }
     return r.stdout;
 }
 
@@ -90,7 +90,7 @@ const permittedIp = (ip) => /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) && PERMITTED_IP.s
 const requestedIps = [...new Set(['127.0.0.1', ...(opt.ips.length ? opt.ips : lanIps())])];
 const ips = requestedIps.filter(permittedIp);
 const skippedIps = requestedIps.filter((ip) => !permittedIp(ip));
-if (skippedIps.length) console.log('家庭内のネットワークのアドレスではないので、証明書に入れません: ' + skippedIps.join(', '));
+if (skippedIps.length) console.log('Not a private network address, so left out of the certificate: ' + skippedIps.join(', '));
 
 fs.mkdirSync(SSL, { recursive: true });
 
@@ -114,14 +114,14 @@ if (!haveCa || opt.newCa) {
         '-subj', '/C=JP/O=Local Dev/CN=Legend Clover Local CA',
         '-addext', 'basicConstraints=critical,CA:TRUE', '-addext', 'keyUsage=critical,keyCertSign,cRLSign',
         '-addext', 'subjectKeyIdentifier=hash', '-addext', 'nameConstraints=' + NAME_CONSTRAINTS], 'CA');
-    console.log('認証局を作りました: ssl/ca.crt(ゲームの名前と家庭内のアドレスにだけ使える)');
+    console.log('Created a new CA: ssl/ca.crt (it can only sign the game\'s host names and private network addresses)');
 } else {
-    console.log('既存の認証局を使います: ssl/ca.crt(端末側の作業は、不要です)');
+    console.log('Reusing the existing CA: ssl/ca.crt (no need to install it again)');
     // A CA made by an older version of this tool can sign certificates for any site. Suggest recreating it
     const nc = spawnSync(openssl, ['x509', '-in', 'ca.crt', '-noout', '-ext', 'nameConstraints'], { encoding: 'utf8', cwd: SSL });
     if (nc.status === 0 && !/permitted/i.test(nc.stdout || '')) {
-        console.log('  注意: この認証局には、使える名前の制限がありません(古い版で作ったもの)。');
-        console.log('        --new-ca で作り直すと、ca.key が漏れてもほかのサイトのなりすましには使えなくなります(端末への入れ直しが必要)。');
+        console.log('  Note: this CA has no name constraints (it was made by an older version of this tool).');
+        console.log('        Recreate it with --new-ca so that a leaked ca.key cannot be used to impersonate other websites (you must install the new ca.crt again).');
     }
 }
 
@@ -142,13 +142,26 @@ fs.rmSync(path.join(SSL, 'server.csr'), { force: true });
 
 // ---------- verification ----------
 const v = spawnSync(openssl, ['verify', '-CAfile', 'ca.crt', 'server.crt'], { encoding: 'utf8', cwd: SSL });
-console.log('検証: ' + (v.stdout || v.stderr).trim());
+console.log('Verify: ' + (v.stdout || v.stderr).trim());
 const text = run(['x509', '-in', 'server.crt', '-noout', '-enddate', '-ext', 'subjectAltName'], 'inspect');
 console.log(text.trim());
-console.log(`\nサーバー証明書に入れたアドレス: ${ips.join(', ')}`);
-if (fs.existsSync(bak)) console.log('古いファイルの退避先: ' + path.relative(path.join(__dirname, '..'), bak));
-console.log('\n次の作業:');
-console.log('  1. サーバーを再起動する');
-console.log('  2. PC: ssl\\ca.crt を、信頼されたルート証明機関に入れる(下のコマンド)。古い server.crt の信頼は、不要になる');
-console.log('       Import-Certificate -FilePath "' + path.join(SSL, 'ca.crt') + '" -CertStoreLocation Cert:\\CurrentUser\\Root');
-console.log('  3. スマホ: ssl/ca.crt を、CA証明書として入れる(秘密鍵は、不要)');
+console.log(`\nAddresses in the server certificate: ${ips.join(', ')}`);
+if (fs.existsSync(bak)) console.log('Old files were moved to: ' + path.relative(path.join(__dirname, '..'), bak));
+// Next steps: the same order and wording as step 4 of README.md
+const newCa = !haveCa || opt.newCa;
+console.log('\nNext steps (same as step 4 of README.md):');
+if (newCa) {
+    console.log('  1. Make Windows trust your CA.');
+    console.log('     Open PowerShell in the repository folder: in File Explorer, open the folder that contains server_start.bat,');
+    console.log('     click the address bar, type powershell, and press Enter. Then run:');
+    console.log('       Import-Certificate -FilePath .\\ssl\\ca.crt -CertStoreLocation Cert:\\CurrentUser\\Root');
+    console.log('     Accept the security warning that appears.');
+    console.log('     (Or double-click ssl\\ca.crt, choose \"Install Certificate...\", and place it in \"Trusted Root Certification Authorities\".)');
+    console.log('  2. Close ALL browser windows and open the browser again.');
+    console.log('  3. Start the server (server_start.bat). If it is already running, restart it.');
+} else {
+    console.log('  1. Your CA did not change, so you do not need to install ssl\\ca.crt again.');
+    console.log('  2. Restart the server (server_start.bat).');
+}
+console.log('  Playing from a phone: install ssl/ca.crt on the phone as a CA certificate. Never copy ca.key to the phone.');
+console.log('  Keep ssl/ca.key private. Never share it.');

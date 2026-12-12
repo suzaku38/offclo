@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>キャラビューア</title>
+<title data-ja="キャラビューア">Character Viewer</title>
 <style>
   :root {
     --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5f6b7a; --line: #dde1e8;
@@ -94,25 +94,25 @@
 </head>
 <body>
 <header>
-  <h1>キャラビューア</h1>
-  <a href="/admin/">← 管理ページ</a>
-  <nav class="tabs"><button id="tabChars" class="on">キャラ</button><button id="tabStill">CG</button><button id="tabBack">背景</button><button id="tabTitle">タイトル</button><button id="tabLogo">ロゴ</button></nav>
-  <span style="color:var(--muted);font-size:.85rem">このPCからだけ使えます</span>
+  <h1 data-ja="キャラビューア">Character Viewer</h1>
+  <a href="/admin/" data-ja="← 管理ページ">← Admin page</a>
+  <nav class="tabs"><button id="tabChars" class="on" data-ja="キャラ">Characters</button><button id="tabStill">CG</button><button id="tabBack" data-ja="背景">Backgrounds</button><button id="tabTitle" data-ja="タイトル">Title screens</button><button id="tabLogo" data-ja="ロゴ">Logos</button></nav>
+  <span style="color:var(--muted);font-size:.85rem" data-ja="このPCからだけ使えます">Only available from this PC</span>
 </header>
 <div class="layout">
   <aside>
     <div class="filters">
-      <input id="q" type="search" placeholder="名前 または ID で検索">
+      <input id="q" type="search" placeholder="Search by name or ID" data-ja-placeholder="名前 または ID で検索">
       <div class="row" id="charFilters">
-        <select id="fKind"><option value="usable">入手できるキャラ</option><option value="main">メインのみ</option><option value="support">サポートのみ</option><option value="other">敵・NPCなど</option><option value="all">すべて</option></select>
-        <select id="fRarity"><option value="">レアリティ: すべて</option><option>MSSR</option><option>SSR</option><option>SR</option><option>R</option></select>
+        <select id="fKind"><option value="usable" data-ja="入手できるキャラ">Obtainable characters</option><option value="main" data-ja="メインのみ">Main only</option><option value="support" data-ja="サポートのみ">Support only</option><option value="other" data-ja="敵・NPCなど">Enemies, NPCs, etc.</option><option value="all" data-ja="すべて">All</option></select>
+        <select id="fRarity"><option value="" data-ja="レアリティ: すべて">Rarity: all</option><option>MSSR</option><option>SSR</option><option>SR</option><option>R</option></select>
       </div>
       <div class="row" id="logoFilters" hidden>
-        <select id="fLogoKind"><option value="">種類: すべて</option><option value="event">イベント</option><option value="title">タイトル画面</option><option value="other">その他</option></select>
-        <select id="fLogoBg"><option value="#2b2f3a">背景: 暗い</option><option value="#ffffff">背景: 白</option><option value="#8a8f98">背景: グレー</option><option value="#00b140">背景: 緑</option></select>
+        <select id="fLogoKind"><option value="" data-ja="種類: すべて">Type: all</option><option value="event" data-ja="イベント">Event</option><option value="title" data-ja="タイトル画面">Title screen</option><option value="other" data-ja="その他">Other</option></select>
+        <select id="fLogoBg"><option value="#2b2f3a" data-ja="背景: 暗い">Background: dark</option><option value="#ffffff" data-ja="背景: 白">Background: white</option><option value="#8a8f98" data-ja="背景: グレー">Background: gray</option><option value="#00b140" data-ja="背景: 緑">Background: green</option></select>
       </div>
       <div class="row" id="titleFilters" hidden>
-        <select id="fTitleKind"><option value="">種類: すべて</option><option value="event">イベント</option><option value="anniversary">周年</option><option value="other">その他</option></select>
+        <select id="fTitleKind"><option value="" data-ja="種類: すべて">Type: all</option><option value="event" data-ja="イベント">Event</option><option value="anniversary" data-ja="周年">Anniversary</option><option value="other" data-ja="その他">Other</option></select>
       </div>
     </div>
     <ul id="list"></ul>
@@ -120,50 +120,50 @@
   </aside>
   <main>
     <div class="toolbar" id="spineBar">
-      <span id="title">キャラを選んでください</span>
-      <span><button id="bStanding" disabled>立ち絵</button> <button id="bSd" disabled>SD</button> <button id="bDetail" disabled title="マスターデータにある、能力値・スキル・伝聞録などを表示">性能・伝聞録</button></span>
-      <label>アニメーション <select id="anim" disabled></select></label>
-      <span class="stepper"><button id="animPrev" title="前のアニメーション(↑ キー)" aria-label="前のアニメーション" disabled>▲</button><button id="animNext" title="次のアニメーション(↓ キー)" aria-label="次のアニメーション" disabled>▼</button></span>
-      <label id="decoWrap" style="display:none">装飾パターン <select id="deco"></select></label>
-      <label><input id="loop" type="checkbox" checked> ループ</label>
-      <label>速度 <input id="speed" type="range" min="0.1" max="2" step="0.1" value="1" style="width:90px"></label>
-      <button id="bPause">一時停止</button>
-      <label>背景 <select id="bg"><option value="#2b2f3a">暗い</option><option value="#ffffff">白</option><option value="#8a8f98">グレー</option><option value="#00b140">緑</option><option value="#ff00ff">マゼンタ</option></select></label>
-      <label title="このゲームのテクスチャは乗算済みアルファなので、通常はオン。頬や縁が暗く見えるときはオンになっているか確認する"><input id="pma" type="checkbox" checked> 乗算済みアルファ</label>
-      <button id="bReset">表示をリセット</button>
-      <button id="bSave">PNG保存</button>
+      <span id="title" data-ja="キャラを選んでください">Select a character</span>
+      <span><button id="bStanding" disabled data-ja="立ち絵">Standing</button> <button id="bSd" disabled>SD</button> <button id="bDetail" disabled title="Show stats, skills and profile from the master data" data-ja-title="マスターデータにある、能力値・スキル・伝聞録などを表示" data-ja="性能・伝聞録">Stats &amp; profile</button></span>
+      <label><span data-ja="アニメーション">Animation</span> <select id="anim" disabled></select></label>
+      <span class="stepper"><button id="animPrev" title="Previous animation (↑ key)" data-ja-title="前のアニメーション(↑ キー)" aria-label="Previous animation" data-ja-aria-label="前のアニメーション" disabled>▲</button><button id="animNext" title="Next animation (↓ key)" data-ja-title="次のアニメーション(↓ キー)" aria-label="Next animation" data-ja-aria-label="次のアニメーション" disabled>▼</button></span>
+      <label id="decoWrap" style="display:none"><span data-ja="装飾パターン">Decoration pattern</span> <select id="deco"></select></label>
+      <label><input id="loop" type="checkbox" checked> <span data-ja="ループ">Loop</span></label>
+      <label><span data-ja="速度">Speed</span> <input id="speed" type="range" min="0.1" max="2" step="0.1" value="1" style="width:90px"></label>
+      <button id="bPause" data-ja="一時停止">Pause</button>
+      <label><span data-ja="背景">Background</span> <select id="bg"><option value="#2b2f3a" data-ja="暗い">Dark</option><option value="#ffffff" data-ja="白">White</option><option value="#8a8f98" data-ja="グレー">Gray</option><option value="#00b140" data-ja="緑">Green</option><option value="#ff00ff" data-ja="マゼンタ">Magenta</option></select></label>
+      <label title="This game's textures use premultiplied alpha, so normally keep this on. If cheeks or edges look dark, check that it is on." data-ja-title="このゲームのテクスチャは乗算済みアルファなので、通常はオン。頬や縁が暗く見えるときはオンになっているか確認する"><input id="pma" type="checkbox" checked> <span data-ja="乗算済みアルファ">Premultiplied alpha</span></label>
+      <button id="bReset" data-ja="表示をリセット">Reset view</button>
+      <button id="bSave" data-ja="PNG保存">Save PNG</button>
     </div>
     <div class="toolbar" id="imgBar" hidden>
-      <span id="imgTitle" style="font-weight:600">画像を選んでください</span>
-      <span class="stepper"><button id="imgPrev" title="前の画像(↑ キー)" aria-label="前の画像" disabled>▲</button><button id="imgNext" title="次の画像(↓ キー)" aria-label="次の画像" disabled>▼</button></span>
-      <button id="imgFit">全体表示</button>
-      <button id="imgActual">等倍</button>
-      <a id="imgSave" download style="text-decoration:none"><button type="button" id="imgSaveBtn" disabled>PNG保存</button></a>
+      <span id="imgTitle" style="font-weight:600" data-ja="画像を選んでください">Select an image</span>
+      <span class="stepper"><button id="imgPrev" title="Previous image (↑ key)" data-ja-title="前の画像(↑ キー)" aria-label="Previous image" data-ja-aria-label="前の画像" disabled>▲</button><button id="imgNext" title="Next image (↓ key)" data-ja-title="次の画像(↓ キー)" aria-label="Next image" data-ja-aria-label="次の画像" disabled>▼</button></span>
+      <button id="imgFit" data-ja="全体表示">Fit</button>
+      <button id="imgActual" data-ja="等倍">100%</button>
+      <a id="imgSave" download style="text-decoration:none"><button type="button" id="imgSaveBtn" disabled data-ja="PNG保存">Save PNG</button></a>
       <span style="flex:1"></span>
-      <button id="convAll" title="この種類を、すべてPNGに変換して保存しておく(以後は、待ち時間なしで開ける)">すべて変換</button>
+      <button id="convAll" title="Convert every image of this type to PNG and keep them (they then open without waiting)" data-ja-title="この種類を、すべてPNGに変換して保存しておく(以後は、待ち時間なしで開ける)" data-ja="すべて変換">Convert all</button>
       <progress id="progress" value="0" max="1" hidden></progress>
       <span id="progressText" style="color:var(--muted);font-size:.85rem"></span>
     </div>
     <div class="toolbar" id="titleBar" hidden>
-      <span id="titleName" style="font-weight:600">タイトルを選んでください</span>
+      <span id="titleName" style="font-weight:600" data-ja="タイトルを選んでください">Select a title screen</span>
       <span id="titleLayers"></span>
-      <label>速度 <input id="titleSpeed" type="range" min="0.1" max="2" step="0.1" value="1" style="width:90px"></label>
-      <label title="アニメーションの、どの時点かを選ぶ(動かすと、一時停止になる)">時間 <input id="titleTime" type="range" min="0" max="1" step="0.005" value="0" style="width:120px"></label>
-      <button id="titlePause">一時停止</button>
-      <label title="このゲームのテクスチャは乗算済みアルファなので、通常はオン"><input id="titlePma" type="checkbox" checked> 乗算済みアルファ</label>
-      <button id="titleSave">PNG保存</button>
+      <label><span data-ja="速度">Speed</span> <input id="titleSpeed" type="range" min="0.1" max="2" step="0.1" value="1" style="width:90px"></label>
+      <label title="Pick a point in the animation (moving it pauses playback)" data-ja-title="アニメーションの、どの時点かを選ぶ(動かすと、一時停止になる)"><span data-ja="時間">Time</span> <input id="titleTime" type="range" min="0" max="1" step="0.005" value="0" style="width:120px"></label>
+      <button id="titlePause" data-ja="一時停止">Pause</button>
+      <label title="This game's textures use premultiplied alpha, so normally keep this on" data-ja-title="このゲームのテクスチャは乗算済みアルファなので、通常はオン"><input id="titlePma" type="checkbox" checked> <span data-ja="乗算済みアルファ">Premultiplied alpha</span></label>
+      <button id="titleSave" data-ja="PNG保存">Save PNG</button>
       <label>BGM <select id="titleBgm" style="max-width:230px"></select></label>
-      <button id="titleBgmToggle">BGM: オン</button>
-      <label>音量 <input id="titleVol" type="range" min="0" max="1" step="0.05" value="0.5" style="width:80px"></label>
-      <label title="タイトル画面のロゴを重ねる。配置は、クライアントの UITitlePage から読み取ったもの。どちらが実機で使われるかは、プレハブからは分からない">ロゴ <select id="titleLogoMode"><option value="">なし</option><option value="2nd" selected>2nd(下・中央)</option><option value="1st">1st(左上)</option></select></label>
-      <label title="タイトルに重ねるロゴの種類。自動: 対応するイベントのロゴがあればそれ、なければゲームのロゴ。対応づけは、ID ではなく、イベント名で行う">ロゴの種類 <select id="titleLogoSrc"><option value="auto">自動</option><option value="game">ゲームのロゴ</option><option value="event">イベントのロゴ</option></select></label>
-      <label>イベントのロゴ <select id="titleEventLogo" style="max-width:250px"></select></label>
-      <label title="ロゴの拡大率に掛ける倍率。プレハブの拡大は 0.7、サーバーの logo_scale は 0.65(掛かり方は不明)">ロゴ倍率 <input id="titleLogoScale" type="number" min="0.1" max="3" step="0.05" value="1" style="width:4.5em"></label>
-      <label title="実機では、背景のプレハブは、画面の中心から (0, -35) の位置に置かれる(上端に 35px の、空きができる)"><input id="titleBgShift" type="checkbox"> 背景を実機の位置に(−35px)</label>
-      <label title="背景・Spine の表示倍率(ロゴには掛けない)。1 より小さいと、引いて、広い範囲が見える。公式配布の画像は、ゲーム画面より、約 0.84 倍に引いた範囲だった(mo_event17_03 で測った値)">表示倍率 <input id="titleZoom" type="number" min="0.3" max="3" step="0.01" value="1" style="width:4.8em"></label>
-      <label title="倍率を変えるときに、動かない点(画面の左上が 0,0、1280x720)。既定は、画面の中心">固定点 <input id="titleFx" type="number" step="10" value="640" style="width:4.5em"> , <input id="titleFy" type="number" step="10" value="360" style="width:4.5em"></label>
-      <button id="titleZoomPreset" title="mo_event17_03 の公式配布と、ゲーム画面を比べて測った値: 倍率 0.8415、固定点 (199, 402)。ほかのタイトルにも、同じ値が合うかは未確認">公式配布の見え方(測定値)</button>
-      <button id="titleZoomReset">倍率を戻す</button>
+      <button id="titleBgmToggle" data-ja="BGM: オン">BGM: on</button>
+      <label><span data-ja="音量">Volume</span> <input id="titleVol" type="range" min="0" max="1" step="0.05" value="0.5" style="width:80px"></label>
+      <label title="Overlay the title screen logo. The layout is read from the client's UITitlePage; the prefab does not tell which one the game actually uses." data-ja-title="タイトル画面のロゴを重ねる。配置は、クライアントの UITitlePage から読み取ったもの。どちらが実機で使われるかは、プレハブからは分からない"><span data-ja="ロゴ">Logo</span> <select id="titleLogoMode"><option value="" data-ja="なし">None</option><option value="2nd" selected data-ja="2nd(下・中央)">2nd (bottom, center)</option><option value="1st" data-ja="1st(左上)">1st (top left)</option></select></label>
+      <label title="Which logo to overlay. Auto: the matching event's logo if there is one, otherwise the game logo. Matching uses the event name, not the ID." data-ja-title="タイトルに重ねるロゴの種類。自動: 対応するイベントのロゴがあればそれ、なければゲームのロゴ。対応づけは、ID ではなく、イベント名で行う"><span data-ja="ロゴの種類">Logo type</span> <select id="titleLogoSrc"><option value="auto" data-ja="自動">Auto</option><option value="game" data-ja="ゲームのロゴ">Game logo</option><option value="event" data-ja="イベントのロゴ">Event logo</option></select></label>
+      <label><span data-ja="イベントのロゴ">Event logo</span> <select id="titleEventLogo" style="max-width:250px"></select></label>
+      <label title="Multiplier applied to the logo scale. The prefab scale is 0.7 and the server's logo_scale is 0.65 (how they combine is unknown)." data-ja-title="ロゴの拡大率に掛ける倍率。プレハブの拡大は 0.7、サーバーの logo_scale は 0.65(掛かり方は不明)"><span data-ja="ロゴ倍率">Logo scale</span> <input id="titleLogoScale" type="number" min="0.1" max="3" step="0.05" value="1" style="width:4.5em"></label>
+      <label title="In the game, the background prefab is placed at (0, -35) from the screen center (leaving 35px empty at the top)." data-ja-title="実機では、背景のプレハブは、画面の中心から (0, -35) の位置に置かれる(上端に 35px の、空きができる)"><input id="titleBgShift" type="checkbox"> <span data-ja="背景を実機の位置に(−35px)">In-game background position (−35px)</span></label>
+      <label title="Zoom for the background and Spine (not the logo). Below 1 zooms out to show a wider area. The official artwork showed about 0.84× of the game screen (measured on mo_event17_03)." data-ja-title="背景・Spine の表示倍率(ロゴには掛けない)。1 より小さいと、引いて、広い範囲が見える。公式配布の画像は、ゲーム画面より、約 0.84 倍に引いた範囲だった(mo_event17_03 で測った値)"><span data-ja="表示倍率">Zoom</span> <input id="titleZoom" type="number" min="0.3" max="3" step="0.01" value="1" style="width:4.8em"></label>
+      <label title="The point that stays fixed while zooming (top left of the screen is 0,0; 1280x720). Default: the screen center." data-ja-title="倍率を変えるときに、動かない点(画面の左上が 0,0、1280x720)。既定は、画面の中心"><span data-ja="固定点">Fixed point</span> <input id="titleFx" type="number" step="10" value="640" style="width:4.5em"> , <input id="titleFy" type="number" step="10" value="360" style="width:4.5em"></label>
+      <button id="titleZoomPreset" title="Measured by comparing the official artwork of mo_event17_03 with the game screen: zoom 0.8415, fixed point (199, 402). Not checked on other title screens." data-ja-title="mo_event17_03 の公式配布と、ゲーム画面を比べて測った値: 倍率 0.8415、固定点 (199, 402)。ほかのタイトルにも、同じ値が合うかは未確認" data-ja="公式配布の見え方(測定値)">Official artwork framing (measured)</button>
+      <button id="titleZoomReset" data-ja="倍率を戻す">Reset zoom</button>
       <span id="titleBgmNote" style="color:var(--danger);font-size:.85rem"></span>
       <div id="titleNote"></div>
     </div>
@@ -171,26 +171,45 @@
     <div class="stage" id="logoStage" hidden><div id="logoGrid"></div></div>
     <div id="logoView" hidden></div>
     <div class="stage" id="titleStage" hidden><canvas id="tc"></canvas></div>
-    <div class="stage" id="imgStage" hidden><img id="img" alt=""><div id="imgMsg">左の一覧から選んでください</div></div>
-    <div id="info">左の一覧からキャラを選ぶと、必要なデータを取り出して表示します(初回は数秒かかります)。ホイールで拡大・縮小、ドラッグで移動できます。</div>
+    <div class="stage" id="imgStage" hidden><img id="img" alt=""><div id="imgMsg" data-ja="左の一覧から選んでください">Select one from the list on the left</div></div>
+    <div id="info" data-ja="左の一覧からキャラを選ぶと、必要なデータを取り出して表示します(初回は数秒かかります)。ホイールで拡大・縮小、ドラッグで移動できます。">Select a character from the list on the left to extract and show its data (the first time takes a few seconds). Scroll to zoom, drag to move.</div>
   </main>
 </div>
 <script src="/admin/viewer/spine.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
+  // Display language. 'en' = English (default). 'ja' = the original Japanese, which is kept (hidden) in this file:
+  // static text in data-ja / data-ja-title / data-ja-placeholder / data-ja-aria-label, and script text as T('ja', 'en').
+  const VIEW_LANG = 'en';
+  const T = (ja, en) => (VIEW_LANG === 'ja' ? ja : en);
+  if (VIEW_LANG === 'ja') {
+    document.documentElement.lang = 'ja';
+    document.querySelectorAll('[data-ja]').forEach((e) => { e.textContent = e.dataset.ja; });
+    for (const a of ['title', 'placeholder', 'aria-label']) document.querySelectorAll(`[data-ja-${a}]`).forEach((e) => e.setAttribute(a, e.getAttribute(`data-ja-${a}`)));
+  }
+  // Labels that come from the server's master data tables (lib/master.js) in Japanese
+  const VARIANT_EN = { mizugi: 'Swimsuit', gakuen: 'School', wedding: 'Wedding', '2nd': '2nd', shogatsu: 'New Year', christmas: 'Christmas', valentine: 'Valentine',
+    halloween: 'Halloween', link: 'Link', racequeen: 'Race Queen', half: 'Half Anniversary', onehalf: '1.5th Anniversary', dress: 'Dress', yukata: 'Yukata',
+    little: 'Little', angel: 'Angel', bunny: 'Bunny', anniversary: 'Anniversary', devil: 'Devil', maid: 'Maid', pajama: 'Pajamas', hinamatsuri: 'Hinamatsuri',
+    kamihime: 'Kamihime collab', shikigami: 'Shikigami', taisouhuku: 'Gym clothes', onsen: 'Hot spring', hotspring: 'Hot spring', sister: 'Sister', comiket: 'Comiket', cheer: 'Cheerleader',
+    china: 'China dress', piacarrot3: 'Pia Carrot' };
+  const variantOf = (c) => (c.variant ? T(c.variant, VARIANT_EN[c.variantKey] || c.variant) : '');
+  const SERVER_EN = { 'ソルジャー': 'Soldier', 'ランサー': 'Lancer', 'ライダー': 'Rider', 'セイント': 'Saint', 'ダーク': 'Dark', 'シューター': 'Shooter', 'ウィング': 'Wing', 'アサシン': 'Assassin', '無': 'None',
+    '初期スキル': 'Initial skill', 'タレント': 'Talent', 'サポートアビリティ': 'Support ability', '(マスターに無い)': '(not in master data)' };
+  const sv = (x) => (x ? T(x, SERVER_EN[x] || x) : x);
   const canvas = $('#c');
   const ctx = new spine.webgl.ManagedWebGLRenderingContext(canvas, { alpha: false, preserveDrawingBuffer: true });
   const gl = ctx.gl;
   const renderer = new spine.webgl.SceneRenderer(canvas, ctx);
 
   const LABEL = {
-    st_01_standard: '標準', st_02_normal: '通常', st_03_smile: '笑顔', st_04_anger: '怒り', st_05_sad: '悲しみ', st_06_shy: '照れ',
-    st_07_surprise: '驚き', st_08_stop: '停止', sd_01_idle: '待機', sd_02_move: '移動', sd_03_enchant: '付与', sd_04_freeze: '凍結',
-    sd_05_win: '勝利', sd_06_dead: '戦闘不能', sd_07_charge: '突撃', sd_08_short_shot_attack: '近距離・射撃攻撃', sd_09_short_hit_attack: '近距離・打撃攻撃',
-    sd_10_long_shot_attack: '遠距離・射撃攻撃', sd_11_long_hit_attack: '遠距離・打撃攻撃', sd_12_long_shot_skill: '遠距離・射撃スキル', sd_13_long_hit_skill: '遠距離・打撃スキル'
+    st_01_standard: T('標準', 'Standard'), st_02_normal: T('通常', 'Normal'), st_03_smile: T('笑顔', 'Smile'), st_04_anger: T('怒り', 'Anger'), st_05_sad: T('悲しみ', 'Sad'), st_06_shy: T('照れ', 'Shy'),
+    st_07_surprise: T('驚き', 'Surprise'), st_08_stop: T('停止', 'Stop'), sd_01_idle: T('待機', 'Idle'), sd_02_move: T('移動', 'Move'), sd_03_enchant: T('付与', 'Enchant'), sd_04_freeze: T('凍結', 'Freeze'),
+    sd_05_win: T('勝利', 'Win'), sd_06_dead: T('戦闘不能', 'Knocked out'), sd_07_charge: T('突撃', 'Charge'), sd_08_short_shot_attack: T('近距離・射撃攻撃', 'Short-range shot attack'), sd_09_short_hit_attack: T('近距離・打撃攻撃', 'Short-range melee attack'),
+    sd_10_long_shot_attack: T('遠距離・射撃攻撃', 'Long-range shot attack'), sd_11_long_hit_attack: T('遠距離・打撃攻撃', 'Long-range melee attack'), sd_12_long_shot_skill: T('遠距離・射撃スキル', 'Long-range shot skill'), sd_13_long_hit_skill: T('遠距離・打撃スキル', 'Long-range melee skill')
   };
-  const labelOf = (n) => LABEL[n] ? `${LABEL[n]} (${n})` : /^st_\d+_sp/.test(n) ? `特殊 (${n})` : n;
+  const labelOf = (n) => LABEL[n] ? `${LABEL[n]} (${n})` : /^st_\d+_sp/.test(n) ? `${T('特殊', 'Special')} (${n})` : n;
 
   let chars = [];
   let current = null;       // Selected character
@@ -227,23 +246,23 @@
       const li = document.createElement('li');
       li.dataset.id = c.id;
       li.className = 'chr' + (current && current.id === c.id ? ' active' : '');
-      const kind = c.kind === 'main' ? 'メイン' : c.kind === 'support' ? 'サポート' : '';
+      const kind = c.kind === 'main' ? T('メイン', 'Main') : c.kind === 'support' ? T('サポート', 'Support') : '';
       li.innerHTML = '<span></span><span class="meta"></span>';
-      li.firstChild.textContent = c.name + (c.variant ? ' 【' + c.variant + '】' : '');
-      li.lastChild.textContent = [c.rarity, kind, c.attr, c.soldier, c.version ? 'v' + c.version : ''].filter(Boolean).join(' ');
-      li.title = c.name + (c.variant ? ' 【' + c.variant + '】' : '') + '\n' + c.id + (c.force ? ' / ' + c.force : '');
+      li.firstChild.textContent = c.name + (c.variant ? ' 【' + variantOf(c) + '】' : '');
+      li.lastChild.textContent = [c.rarity, kind, c.attr, sv(c.soldier), c.version ? 'v' + c.version : ''].filter(Boolean).join(' ');
+      li.title = c.name + (c.variant ? ' 【' + variantOf(c) + '】' : '') + '\n' + c.id + (c.force ? ' / ' + c.force : '');
       li.addEventListener('click', () => choose(c));
       frag.appendChild(li);
     }
     ul.appendChild(frag);
-    $('#count').textContent = list.length + ' 体(全 ' + chars.length + ' 体のアセット)';
+    $('#count').textContent = T(list.length + ' 体(全 ' + chars.length + ' 体のアセット)', list.length + ' characters (assets for ' + chars.length + ')');
   }
 
   // ---------- loading ----------
   async function choose(c) {
     current = c;
     renderList();
-    $('#title').textContent = `${c.name}${c.variant ? ' 【' + c.variant + '】' : ''} (${c.id})`;
+    $('#title').textContent = `${c.name}${c.variant ? ' 【' + variantOf(c) + '】' : ''} (${c.id})`;
     $('#bDetail').disabled = false;
     if (!$('#detail').hidden) showDetail(c);
     $('#bStanding').disabled = !c.standing;
@@ -255,7 +274,7 @@
   function waitAssets(am) {
     return new Promise((resolve, reject) => {
       const t = setInterval(() => {
-        if (am.hasErrors()) { clearInterval(t); reject(new Error('ファイルを読み込めません: ' + JSON.stringify(am.getErrors()))); }
+        if (am.hasErrors()) { clearInterval(t); reject(new Error(T('ファイルを読み込めません: ', 'Cannot load the files: ') + JSON.stringify(am.getErrors()))); }
         else if (am.isLoadingComplete()) { clearInterval(t); resolve(); }
       }, 30);
     });
@@ -273,20 +292,20 @@
     $('#bSd').classList.toggle('on', part === 'sd');
     try {
       if (!c.extracted) {
-        info('アセットバンドルから Spine のデータを取り出しています…');
+        info(T('アセットバンドルから Spine のデータを取り出しています…', 'Extracting the Spine data from the asset bundle…'));
         const r = await fetch('/admin/api/viewer/extract/' + c.folder, { method: 'POST' });
         const j = await r.json();
-        if (!j.ok) throw new Error('取り出しに失敗しました: ' + (j.message || r.status));
+        if (!j.ok) throw new Error(T('取り出しに失敗しました: ', 'Extraction failed: ') + (j.message || r.status));
         c.extracted = true;
       }
       if (my !== token) return;
-      info('読み込み中…');
+      info(T('読み込み中…', 'Loading…'));
       const dir = `/admin/viewer-data/${c.folder}/`;
       const manifest = await (await fetch(dir + 'manifest.json')).json();
       const files = manifest.filter((f) => f.startsWith(`${c.folder}/${part}/`)).map((f) => f.split('/').pop());
       const skel = files.find((f) => f.endsWith('.skel'));
       const atlasName = files.find((f) => f.endsWith('.atlas'));
-      if (!skel || !atlasName) throw new Error('このキャラには、その種類(' + (part === 'standing' ? '立ち絵' : 'SD') + ')のデータがありません');
+      if (!skel || !atlasName) throw new Error(T('このキャラには、その種類(' + (part === 'standing' ? '立ち絵' : 'SD') + ')のデータがありません', 'This character has no ' + (part === 'standing' ? 'standing' : 'SD') + ' data'));
       const base = `${dir}${part}/`;
       const am = new spine.webgl.AssetManager(ctx, base);
       am.loadBinary(skel);
@@ -320,12 +339,12 @@
       const list = expression && expression.data && expression.data.decorationInfoList;
       if (list && list.length) {
         const d = $('#deco');
-        d.innerHTML = '<option value="">(アニメーションのまま)</option>';
-        list.forEach((p, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = 'パターン ' + p.decorationPatternType; d.appendChild(o); });
+        d.innerHTML = '<option value="">' + T('(アニメーションのまま)', '(as animated)') + '</option>';
+        list.forEach((p, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = T('パターン ', 'Pattern ') + p.decorationPatternType; d.appendChild(o); });
         $('#decoWrap').style.display = '';
       }
       fit();
-      info(`Spine ${data.version} / ボーン ${data.bones.length} / アニメーション ${data.animations.length} / ${part === 'standing' ? '立ち絵' : 'SD'}。ホイールで拡大・縮小、ドラッグで移動できます。`);
+      info(T(`Spine ${data.version} / ボーン ${data.bones.length} / アニメーション ${data.animations.length} / ${part === 'standing' ? '立ち絵' : 'SD'}。ホイールで拡大・縮小、ドラッグで移動できます。`, `Spine ${data.version} / ${data.bones.length} bones / ${data.animations.length} animations / ${part === 'standing' ? 'standing' : 'SD'}. Scroll to zoom, drag to move.`));
     } catch (e) {
       info(e.message, true);
     }
@@ -445,7 +464,7 @@
   });
   $('#anim').addEventListener('change', (e) => play(e.target.value));
   $('#loop').addEventListener('change', () => { if ($('#anim').value) play($('#anim').value); });
-  $('#bPause').addEventListener('click', (e) => { paused = !paused; e.target.textContent = paused ? '再生' : '一時停止'; });
+  $('#bPause').addEventListener('click', (e) => { paused = !paused; e.target.textContent = paused ? T('再生', 'Play') : T('一時停止', 'Pause'); });
   $('#bReset').addEventListener('click', fit);
   $('#bStanding').addEventListener('click', () => { if (current && current.standing) { part = 'standing'; loadModel(); } });
   $('#bSd').addEventListener('click', () => { if (current && current.sd) { part = 'sd'; loadModel(); } });
@@ -469,7 +488,7 @@
   let imgView = { x: 0, y: 0, scale: 1, w: 0, h: 0 };
   let imgToken = 0;
   let jobTimer = null;
-  const ROLE = { 'クライマックス用': 'サムネイル', 'ムービー後': 'スチル' };
+  const ROLE = { 'クライマックス用': T('サムネイル', 'Thumbnail'), 'ムービー後': T('スチル', 'Still') };
 
   function renderList() { if (mode === 'chars') renderCharList(); else if (mode === 'title') renderTitleList(); else if (mode === 'logo') renderLogoGrid(); else renderImageList(); }
 
@@ -495,7 +514,7 @@
       frag.appendChild(li);
     }
     ul.appendChild(frag);
-    $('#count').textContent = list.length + ' 枚(全 ' + all.length + ' 枚)。● は変換済み';
+    $('#count').textContent = T(list.length + ' 枚(全 ' + all.length + ' 枚)。● は変換済み', list.length + ' images (of ' + all.length + '). ● = converted');
     const active = ul.querySelector('li.active');
     if (active) active.scrollIntoView({ block: 'nearest' });
   }
@@ -517,36 +536,36 @@
     $('#titleBar').hidden = $('#titleStage').hidden = $('#titleFilters').hidden = mode !== 'title';
     $('#q').value = '';
     if (mode === 'logo') {
-      $('#q').placeholder = 'ロゴの名前・イベント名で検索';
-      info('ロゴの一覧です。クリックで、大きく表示します(Esc または、もう一度クリックで閉じる)。');
+      $('#q').placeholder = T('ロゴの名前・イベント名で検索', 'Search by logo or event name');
+      info(T('ロゴの一覧です。クリックで、大きく表示します(Esc または、もう一度クリックで閉じる)。', 'All logos. Click one to enlarge it (Esc or another click closes it).'));
       await loadLogos();
       renderLogoGrid();
       return;
     }
     if (mode === 'title') {
-      $('#q').placeholder = 'タイトル名・イベント名・BGM で検索';
-      info('タイトル画面(背景プレハブ mo_*)です。選ぶと、背景と Spine を取り出して、プレハブの配置どおりに重ねて表示します。');
+      $('#q').placeholder = T('タイトル名・イベント名・BGM で検索', 'Search by title, event name or BGM');
+      info(T('タイトル画面(背景プレハブ mo_*)です。選ぶと、背景と Spine を取り出して、プレハブの配置どおりに重ねて表示します。', 'Title screens (background prefabs mo_*). Select one to extract the background and Spine and show them layered as in the prefab.'));
       await loadTitles();
       renderTitleList();
       if (titleCur) playBgm(); // Resume the BGM stopped while away when coming back (if on)
       return;
     }
-    $('#q').placeholder = mode === 'chars' ? '名前 または ID で検索' : (mode === 'still' ? 'キャラ名・ストーリー名・ファイル名で検索' : 'ファイル名で検索');
+    $('#q').placeholder = mode === 'chars' ? T('名前 または ID で検索', 'Search by name or ID') : (mode === 'still' ? T('キャラ名・ストーリー名・ファイル名で検索', 'Search by character, story or file name') : T('ファイル名で検索', 'Search by file name'));
     if (mode === 'chars') {
-      info('左の一覧からキャラを選ぶと、必要なデータを取り出して表示します(初回は数秒かかります)。ホイールで拡大・縮小、ドラッグで移動できます。');
+      info(T('左の一覧からキャラを選ぶと、必要なデータを取り出して表示します(初回は数秒かかります)。ホイールで拡大・縮小、ドラッグで移動できます。', 'Select a character from the list on the left to extract and show its data (the first time takes a few seconds). Scroll to zoom, drag to move.'));
       renderCharList();
       return;
     }
-    info(mode === 'still' ? 'ストーリー場面の静止画です。選ぶと、PNGに変換して表示します(初回は1〜2秒かかります)。' : 'ストーリー場面の背景です。選ぶと、PNGに変換して表示します(初回は1〜2秒かかります)。');
+    info(mode === 'still' ? T('ストーリー場面の静止画です。選ぶと、PNGに変換して表示します(初回は1〜2秒かかります)。', 'Story CGs. Select one to convert it to PNG and show it (the first time takes 1–2 seconds).') : T('ストーリー場面の背景です。選ぶと、PNGに変換して表示します(初回は1〜2秒かかります)。', 'Story backgrounds. Select one to convert it to PNG and show it (the first time takes 1–2 seconds).'));
     imgCur = null;
     $('#img').hidden = true;
     $('#imgMsg').hidden = false;
-    $('#imgMsg').textContent = '左の一覧から選んでください';
-    $('#imgTitle').textContent = '画像を選んでください';
+    $('#imgMsg').textContent = T('左の一覧から選んでください', 'Select one from the list on the left');
+    $('#imgTitle').textContent = T('画像を選んでください', 'Select an image');
     $('#imgPrev').disabled = $('#imgNext').disabled = $('#imgSaveBtn').disabled = true;
     if (!images[mode]) {
-      $('#count').textContent = '一覧を読み込み中…';
-      try { images[mode] = await (await fetch('/admin/api/viewer/images/' + mode)).json(); } catch (e) { info('一覧を取得できません: ' + e.message, true); return; }
+      $('#count').textContent = T('一覧を読み込み中…', 'Loading the list…');
+      try { images[mode] = await (await fetch('/admin/api/viewer/images/' + mode)).json(); } catch (e) { info(T('一覧を取得できません: ', 'Cannot load the list: ') + e.message, true); return; }
     }
     renderImageList();
     pollJob(true);
@@ -561,7 +580,7 @@
     $('#imgPrev').disabled = $('#imgNext').disabled = false;
     $('#imgSaveBtn').disabled = true;
     $('#imgMsg').hidden = false;
-    $('#imgMsg').textContent = x.extracted ? '読み込み中…' : 'PNGに変換しています…';
+    $('#imgMsg').textContent = x.extracted ? T('読み込み中…', 'Loading…') : T('PNGに変換しています…', 'Converting to PNG…');
     try {
       if (!x.extracted) {
         const r = await fetch('/admin/api/viewer/image/' + kind + '/' + x.name, { method: 'POST' });
@@ -573,7 +592,7 @@
       if (my !== imgToken) return;
       const url = '/admin/viewer-data/adv/' + kind + '/' + x.name + '.png';
       const img = $('#img');
-      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('画像を読み込めません')); img.src = url + '?v=' + Date.now(); });
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error(T('画像を読み込めません', 'Cannot load the image'))); img.src = url + '?v=' + Date.now(); });
       if (my !== imgToken) return;
       img.hidden = false;
       $('#imgMsg').hidden = true;
@@ -584,7 +603,7 @@
       a.href = url;
       a.download = x.name + '.png';
       $('#imgSaveBtn').disabled = false;
-      info(x.name + '  ' + img.naturalWidth + '×' + img.naturalHeight + (x.role ? '  (' + (ROLE[x.role] || x.role) + ')' : '') + '。ホイールで拡大・縮小、ドラッグで移動できます。');
+      info(x.name + '  ' + img.naturalWidth + '×' + img.naturalHeight + (x.role ? '  (' + (ROLE[x.role] || x.role) + ')' : '') + T('。ホイールで拡大・縮小、ドラッグで移動できます。', '. Scroll to zoom, drag to move.'));
     } catch (e) {
       $('#img').hidden = true;
       $('#imgMsg').hidden = false;
@@ -660,30 +679,30 @@
     const bar = $('#progress'), txt = $('#progressText'), btn = $('#convAll');
     if (job.running) {
       bar.hidden = false; bar.max = job.total || 1; bar.value = job.done || 0;
-      txt.textContent = (job.kind === 'still' ? 'CG' : '背景') + ' を変換中 ' + job.done + ' / ' + job.total + (job.errors.length ? '(失敗 ' + job.errors.length + ')' : '');
+      txt.textContent = T((job.kind === 'still' ? 'CG' : '背景') + ' を変換中 ' + job.done + ' / ' + job.total + (job.errors.length ? '(失敗 ' + job.errors.length + ')' : ''), 'Converting ' + (job.kind === 'still' ? 'CGs' : 'backgrounds') + ' ' + job.done + ' / ' + job.total + (job.errors.length ? ' (' + job.errors.length + ' failed)' : ''));
       btn.disabled = true;
       jobTimer = setTimeout(() => pollJob(), 1000);
     } else {
       bar.hidden = true;
       btn.disabled = false;
       if (job.finished) {
-        txt.textContent = '変換が終わりました(' + (job.kind === 'still' ? 'CG' : '背景') + ' ' + job.total + ' 枚' + (job.errors.length ? '、失敗 ' + job.errors.length + ' 枚' : '') + ')';
+        txt.textContent = T('変換が終わりました(' + (job.kind === 'still' ? 'CG' : '背景') + ' ' + job.total + ' 枚' + (job.errors.length ? '、失敗 ' + job.errors.length + ' 枚' : '') + ')', 'Conversion finished (' + job.total + ' ' + (job.kind === 'still' ? 'CGs' : 'backgrounds') + (job.errors.length ? ', ' + job.errors.length + ' failed' : '') + ')');
         if (images[job.kind]) { try { images[job.kind] = await (await fetch('/admin/api/viewer/images/' + job.kind)).json(); if (mode === job.kind) renderImageList(); } catch (e) { /* updated on next display */ } }
       } else if (!once) txt.textContent = '';
     }
   }
   $('#convAll').addEventListener('click', async () => {
     const n = (images[mode] || []).filter((x) => !x.extracted).length;
-    if (!confirm((mode === 'still' ? 'CG' : '背景') + 'の未変換 ' + n + ' 枚を、すべてPNGに変換します。数分〜十数分かかり、保存に、数百MB〜2GB程度の空きが必要です。続けますか?')) return;
+    if (!confirm(T((mode === 'still' ? 'CG' : '背景') + 'の未変換 ' + n + ' 枚を、すべてPNGに変換します。数分〜十数分かかり、保存に、数百MB〜2GB程度の空きが必要です。続けますか?', 'Convert all ' + n + ' unconverted ' + (mode === 'still' ? 'CGs' : 'backgrounds') + ' to PNG? This takes several to a dozen or so minutes and needs a few hundred MB to about 2 GB of free space.'))) return;
     const r = await fetch('/admin/api/viewer/images/' + mode + '/convert-all', { method: 'POST' });
-    if (!r.ok) { const j = await r.json(); info(j.message || '開始できませんでした', true); }
+    if (!r.ok) { const j = await r.json(); info(j.message || T('開始できませんでした', 'Could not start'), true); }
     pollJob();
   });
 
   // Open directly with ?id=Ch000100101&part=sd&anim=... in the URL (also used for testing)
   // ---------- stats, skills, chronicles (master data) ----------
   const RARITY_NAME = { 2: 'R', 3: 'SR', 4: 'SSR', 6: 'MSSR' };
-  const STAT_ROWS = [['Hp', 'HP'], ['PhysicalAttack', '物理攻撃'], ['PhysicalDefence', '物理防御'], ['MagicalAttack', '魔法攻撃'], ['MagicalDefence', '魔法防御'], ['Technique', 'テクニック']];
+  const STAT_ROWS = [['Hp', 'HP'], ['PhysicalAttack', T('物理攻撃', 'Physical attack')], ['PhysicalDefence', T('物理防御', 'Physical defense')], ['MagicalAttack', T('魔法攻撃', 'Magic attack')], ['MagicalDefence', T('魔法防御', 'Magic defense')], ['Technique', T('テクニック', 'Technique')]];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let detailLv = 1, detailBr = 0;
   async function showDetail(c, keepCalc) {
@@ -691,47 +710,47 @@
     if (!c) { box.hidden = true; return; }
     if (!keepCalc) { detailLv = 1; detailBr = 0; }
     box.hidden = false;
-    box.innerHTML = '<p class="sub">読み込み中…</p>';
+    box.innerHTML = '<p class="sub">' + T('読み込み中…', 'Loading…') + '</p>';
     let d;
     try {
       const r = await fetch(`/admin/api/viewer/character/${encodeURIComponent(c.id)}?level=${detailLv}&break=${detailBr}`);
-      if (!r.ok) { box.innerHTML = '<button class="close" id="dClose">閉じる</button><p class="sub">マスターデータに、このキャラの情報がありません。</p>'; $('#dClose').onclick = () => { box.hidden = true; }; return; }
+      if (!r.ok) { box.innerHTML = '<button class="close" id="dClose">' + T('閉じる', 'Close') + '</button><p class="sub">' + T('マスターデータに、このキャラの情報がありません。', 'This character is not in the master data.') + '</p>'; $('#dClose').onclick = () => { box.hidden = true; }; return; }
       d = await r.json();
-    } catch (e) { box.innerHTML = '<p class="sub">読み込みに失敗しました: ' + esc(e.message) + '</p>'; return; }
+    } catch (e) { box.innerHTML = '<p class="sub">' + T('読み込みに失敗しました: ', 'Loading failed: ') + esc(e.message) + '</p>'; return; }
     if (!current || current.id !== c.id) return; // Switched to another character while loading
-    const kind = d.isMain ? 'メイン' : d.isSupport ? 'サポート' : '敵・NPCなど';
-    const unlock = (n) => (n ? `好感度 Lv${n} で解放` : '最初から');
-    let h = '<button class="close" id="dClose">閉じる</button>';
-    h += `<h2>${esc(d.name)}${d.variant ? ' 【' + esc(d.variant) + '】' : ''}</h2>`;
-    h += `<div class="sub">${esc(d.id)} / ${esc(RARITY_NAME[d.rarity] || d.rarity)}${d.specialRarity ? '(特殊)' : ''} ${kind} / 実装 v${esc(d.version)}</div>`;
-    if (d.storyTitle) h += `<div class="sub">最初のストーリー: ${esc(d.storyTitle)}</div>`;
+    const kind = d.isMain ? T('メイン', 'Main') : d.isSupport ? T('サポート', 'Support') : T('敵・NPCなど', 'Enemy / NPC');
+    const unlock = (n) => (n ? T(`好感度 Lv${n} で解放`, `Unlocked at affection Lv${n}`) : T('最初から', 'From the start'));
+    let h = '<button class="close" id="dClose">' + T('閉じる', 'Close') + '</button>';
+    h += `<h2>${esc(d.name)}${d.variant ? ' 【' + esc(variantOf(d)) + '】' : ''}</h2>`;
+    h += `<div class="sub">${esc(d.id)} / ${esc(RARITY_NAME[d.rarity] || d.rarity)}${d.specialRarity ? T('(特殊)', ' (special)') : ''} ${kind} / ${T('実装', 'added in')} v${esc(d.version)}</div>`;
+    if (d.storyTitle) h += `<div class="sub">${T('最初のストーリー', 'First story')}: ${esc(d.storyTitle)}</div>`;
     h += '<dl>';
-    h += `<dt>所属勢力</dt><dd>${esc(d.force || '-')}</dd><dt>サブ属性</dt><dd>${esc(d.attr.join('・') || '-')}</dd><dt>兵種</dt><dd>${esc(d.soldier || '-')}</dd>`;
-    if (d.supportType) h += `<dt>サポート</dt><dd>${esc(d.supportType)}</dd>`;
-    h += `<dt>移動力 / 射程</dt><dd>${esc(d.moving)} / ${esc(d.range)}</dd></dl>`;
+    h += `<dt>${T('所属勢力', 'Faction')}</dt><dd>${esc(d.force || '-')}</dd><dt>${T('サブ属性', 'Sub attributes')}</dt><dd>${esc(d.attr.join('・') || '-')}</dd><dt>${T('兵種', 'Class')}</dt><dd>${esc(sv(d.soldier) || '-')}</dd>`;
+    if (d.supportType) h += `<dt>${T('サポート', 'Support')}</dt><dd>${esc(d.supportType)}</dd>`;
+    h += `<dt>${T('移動力 / 射程', 'Move / range')}</dt><dd>${esc(d.moving)} / ${esc(d.range)}</dd></dl>`;
     if (d.explanation && !/^【仮】/.test(d.explanation)) h += `<div class="prof">${esc(d.explanation)}</div>`;
     if (d.stats) {
-      h += '<h3>能力値(マスターからの計算値・加算なし)</h3>';
-      h += `<div class="calc">Lv <input type="number" id="dLv" min="1" max="${d.maxLevel}" value="${d.stats.level}"> 限界突破 <select id="dBr">${[0, 1, 2, 3, 4, 5].map((n) => `<option${n === d.stats.breakLimit ? ' selected' : ''}>${n}</option>`).join('')}</select> <button id="dMax">最大</button></div>`;
-      h += '<table><tr><th></th><td>合計</td><td>レベル分</td><td>突破分</td></tr>';
+      h += '<h3>' + T('能力値(マスターからの計算値・加算なし)', 'Stats (computed from the master data, no bonuses)') + '</h3>';
+      h += `<div class="calc">Lv <input type="number" id="dLv" min="1" max="${d.maxLevel}" value="${d.stats.level}"> ${T('限界突破', 'Limit break')} <select id="dBr">${[0, 1, 2, 3, 4, 5].map((n) => `<option${n === d.stats.breakLimit ? ' selected' : ''}>${n}</option>`).join('')}</select> <button id="dMax">${T('最大', 'Max')}</button></div>`;
+      h += '<table><tr><th></th><td>' + T('合計', 'Total') + '</td><td>' + T('レベル分', 'From level') + '</td><td>' + T('突破分', 'From limit break') + '</td></tr>';
       for (const [k, label] of STAT_ROWS) h += `<tr><th>${label}</th><td><b>${d.stats.total[k]}</b></td><td>${d.stats.levelPart[k]}</td><td>${d.stats.breakPart[k]}</td></tr>`;
       h += '</table>';
     }
     if (d.skills.length) {
-      h += '<h3>スキル</h3>';
+      h += '<h3>' + T('スキル', 'Skills') + '</h3>';
       for (const s of d.skills) {
-        h += `<div class="skill"><b><span class="k">${esc(s.kind)}</span>${esc(s.name || '(名称なし)')}</b>`;
+        h += `<div class="skill"><b><span class="k">${esc(sv(s.kind))}</span>${esc(s.name || T('(名称なし)', '(no name)'))}</b>`;
         const multi = s.descriptions.length > 1;
         s.descriptions.forEach((t, i) => { h += `<p>${multi && s.kind !== '初期スキル' ? `<span class="lv">[${i + 1}]</span>` : ''}${esc(t)}</p>`; });
         h += '</div>';
       }
     }
     if (d.profile.length) {
-      h += '<h3>伝聞録(プロフィール)</h3>';
+      h += '<h3>' + T('伝聞録(プロフィール)', 'Profile') + '</h3>';
       for (const p of d.profile) h += `<div class="prof"><small>${p.index}・${unlock(p.unlock)}</small>${esc(p.text)}</div>`;
     }
     if (d.stories.length) {
-      h += '<h3>ストーリー</h3>';
+      h += '<h3>' + T('ストーリー', 'Stories') + '</h3>';
       for (const s of d.stories) h += `<div class="prof"><small>${unlock(s.unlock)}</small>${esc(s.name)}</div>`;
     }
     box.innerHTML = h;
@@ -761,9 +780,9 @@
   let title = null;         // { layout, bg:{texture}, layers:[{L, skeleton, state, visible}] }
   let titleToken = 0;
   let titlePaused = false;
-  const TITLE_STATUS = { confirmed: ['確認済み', '実機の get_title_info で、この組み合わせを確認'], estimated: ['推定', 'マスターの Event.csv で、同じイベントの行にある組み合わせ'], unknown: ['不明', 'この背景に結びつくBGMは、手元のデータにありません'] };
+  const TITLE_STATUS = { confirmed: [T('確認済み', 'confirmed'), T('実機の get_title_info で、この組み合わせを確認', 'this pair was seen in get_title_info from the real game')], estimated: [T('推定', 'estimated'), T('マスターの Event.csv で、同じイベントの行にある組み合わせ', 'the pair is on the same event row in the master Event.csv')], unknown: [T('不明', 'unknown'), T('この背景に結びつくBGMは、手元のデータにありません', 'no BGM is linked to this background in the local data')] };
 
-  function titleKindLabel(t) { return t.kind === 'event' ? 'イベント' : t.kind === 'anniversary' ? '周年' : 'その他'; }
+  function titleKindLabel(t) { return t.kind === 'event' ? T('イベント', 'Event') : t.kind === 'anniversary' ? T('周年', 'Anniversary') : T('その他', 'Other'); }
   function visibleTitles() {
     const q = $('#q').value.trim().toLowerCase();
     const k = $('#fTitleKind').value;
@@ -784,23 +803,23 @@
       li.innerHTML = '<span></span><span class="meta"></span>';
       li.firstChild.textContent = t.name;
       const ev = t.events[0];
-      li.lastChild.textContent = [titleKindLabel(t), ev ? ev.name + '(' + ev.start + ')' : '', t.pair.bgm ? t.pair.bgm + ' ' + TITLE_STATUS[t.pair.status][0] : 'BGM 不明', t.extracted ? '●' : ''].filter(Boolean).join(' ');
+      li.lastChild.textContent = [titleKindLabel(t), ev ? ev.name + '(' + ev.start + ')' : '', t.pair.bgm ? t.pair.bgm + ' ' + TITLE_STATUS[t.pair.status][0] : T('BGM 不明', 'BGM unknown'), t.extracted ? '●' : ''].filter(Boolean).join(' ');
       li.addEventListener('click', () => chooseTitle(t));
       frag.appendChild(li);
     }
     ul.appendChild(frag);
-    $('#count').textContent = list.length + ' 件(全 ' + (titles || []).length + ' 件)。● は取り出し済み';
+    $('#count').textContent = T(list.length + ' 件(全 ' + (titles || []).length + ' 件)。● は取り出し済み', list.length + ' titles (of ' + (titles || []).length + '). ● = extracted');
     const active = ul.querySelector('li.active');
     if (active) active.scrollIntoView({ block: 'nearest' });
   }
   function titleNote(t) {
     const p = t.pair;
     const lines = [];
-    lines.push(`BGM: ${p.bgm ? p.bgm + '(' + TITLE_STATUS[p.status][0] + ' — ' + TITLE_STATUS[p.status][1] + ')' : TITLE_STATUS.unknown[0] + ' — ' + TITLE_STATUS.unknown[1]}` + (p.bgm ? (t.bgmFiles[p.bgm] ? '  ※ファイルは、この PC にある(CRI 形式のため、ブラウザでは再生できない)' : '  ※ファイルは、この PC に見つからない') : ''));
-    if (p.status === 'estimated' && t.events.length) lines.push('イベント: ' + t.events.map((e) => `${e.name}(${e.start}〜${e.end}) BGM ${e.bgm || '-'}`).join(' / '));
-    if (t.memory) lines.push(`マイページ背景アイテム: ${t.memory.itemId}(v${t.memory.version})`);
-    if (t.logo) lines.push(`イベントのロゴ: ${t.logo.id}(${LOGO_BASIS[t.logo.basis]}: イベント「${t.logo.eventName}」${t.logo.basis === 'similar' ? '、近さ ' + t.logo.score : ''})` + (t.logo.alternatives && t.logo.alternatives.length ? ` ほか ${t.logo.alternatives.length} 件の候補` : ''));
-    if (t.observed) lines.push(`実機の記録: get_title_info が ${t.observed.count} 回、この背景を返した(logo_scale ${t.observed.logoScale})`);
+    lines.push(`BGM: ${p.bgm ? p.bgm + '(' + TITLE_STATUS[p.status][0] + ' — ' + TITLE_STATUS[p.status][1] + ')' : TITLE_STATUS.unknown[0] + ' — ' + TITLE_STATUS.unknown[1]}` + (p.bgm ? (t.bgmFiles[p.bgm] ? T('  ※ファイルは、この PC にある(CRI 形式のため、ブラウザでは再生できない)', '  * the file is on this PC (CRI format, so the browser cannot play it directly)') : T('  ※ファイルは、この PC に見つからない', '  * the file was not found on this PC')) : ''));
+    if (p.status === 'estimated' && t.events.length) lines.push(T('イベント: ', 'Events: ') + t.events.map((e) => `${e.name}(${e.start}〜${e.end}) BGM ${e.bgm || '-'}`).join(' / '));
+    if (t.memory) lines.push(`${T('マイページ背景アイテム', 'My-page background item')}: ${t.memory.itemId} (v${t.memory.version})`);
+    if (t.logo) lines.push(T(`イベントのロゴ: ${t.logo.id}(${LOGO_BASIS[t.logo.basis]}: イベント「${t.logo.eventName}」${t.logo.basis === 'similar' ? '、近さ ' + t.logo.score : ''})` + (t.logo.alternatives && t.logo.alternatives.length ? ` ほか ${t.logo.alternatives.length} 件の候補` : ''), `Event logo: ${t.logo.id} (${LOGO_BASIS[t.logo.basis]}: event "${t.logo.eventName}"${t.logo.basis === 'similar' ? ', similarity ' + t.logo.score : ''})` + (t.logo.alternatives && t.logo.alternatives.length ? ` and ${t.logo.alternatives.length} other candidates` : '')));
+    if (t.observed) lines.push(T(`実機の記録: get_title_info が ${t.observed.count} 回、この背景を返した(logo_scale ${t.observed.logoScale})`, `Real game records: get_title_info returned this background ${t.observed.count} times (logo_scale ${t.observed.logoScale})`));
     return lines.join('\n');
   }
 
@@ -817,15 +836,15 @@
     $('#titleLayers').innerHTML = '';
     try {
       if (!t.extracted) {
-        info('アセットバンドルから、背景と Spine を取り出しています…');
+        info(T('アセットバンドルから、背景と Spine を取り出しています…', 'Extracting the background and Spine from the asset bundle…'));
         const r = await fetch('/admin/api/viewer/title/' + encodeURIComponent(t.name), { method: 'POST' });
         const j = await r.json();
-        if (!j.ok) throw new Error('取り出しに失敗しました: ' + (j.message || r.status));
+        if (!j.ok) throw new Error(T('取り出しに失敗しました: ', 'Extraction failed: ') + (j.message || r.status));
         t.extracted = true;
         renderTitleList();
       }
       if (my !== titleToken) return;
-      info('読み込み中…');
+      info(T('読み込み中…', 'Loading…'));
       ensureTitleGl();
       const base = `/admin/viewer-data/title/${encodeURIComponent(t.name)}/`;
       const layout = await (await fetch(base + 'layout.json')).json();
@@ -875,13 +894,13 @@
         const lab = document.createElement('label');
         lab.innerHTML = '<input type="checkbox"> <span></span>';
         lab.firstChild.checked = ly.visible;
-        lab.lastChild.textContent = (ly.kind === 'image' ? '画像: ' : '') + ly.L.name.replace(t.name + '_', '').replace(/^mo_/, '') + (ly.anim ? ` (${ly.anim})` : '');
+        lab.lastChild.textContent = (ly.kind === 'image' ? T('画像: ', 'Image: ') : '') + ly.L.name.replace(t.name + '_', '').replace(/^mo_/, '') + (ly.anim ? ` (${ly.anim})` : '');
         lab.firstChild.addEventListener('change', (e) => { ly.visible = e.target.checked; });
         box.appendChild(lab);
       });
-      const warn = layout.warnings && layout.warnings.length ? ' / 警告: ' + layout.warnings.join('; ') : '';
+      const warn = layout.warnings && layout.warnings.length ? T(' / 警告: ', ' / Warning: ') + layout.warnings.join('; ') : '';
       const spines = out.layers.filter((x) => x.kind === 'spine');
-      info(`画像 ${out.layers.length - spines.length} 枚 + Spine ${spines.length} 枚(Spine ${spines[0] ? spines[0].data.version : '-'})${warn}`, !!warn);
+      info(T(`画像 ${out.layers.length - spines.length} 枚 + Spine ${spines.length} 枚(Spine ${spines[0] ? spines[0].data.version : '-'})`, `${out.layers.length - spines.length} images + ${spines.length} Spine layers (Spine ${spines[0] ? spines[0].data.version : '-'})`) + warn, !!warn);
     } catch (e) {
       info(e.message, true);
     }
@@ -957,7 +976,7 @@
   let bgmOn = true, bgmId = '';
   try { bgmOn = localStorage.getItem('titleBgmOn') !== '0'; const v = localStorage.getItem('titleBgmVol'); if (v != null) $('#titleVol').value = v; } catch (e) { /* in environments that cannot save, keep the default */ }
   bgmAudio.volume = Number($('#titleVol').value);
-  function renderBgmButton() { const b = $('#titleBgmToggle'); b.textContent = 'BGM: ' + (bgmOn ? 'オン' : 'オフ'); b.classList.toggle('on', bgmOn); }
+  function renderBgmButton() { const b = $('#titleBgmToggle'); b.textContent = 'BGM: ' + (bgmOn ? T('オン', 'on') : T('オフ', 'off')); b.classList.toggle('on', bgmOn); }
   function pauseBgm() { bgmAudio.pause(); }
   async function playBgm() {
     if (!bgmOn || !bgmId) { bgmAudio.pause(); $('#titleBgmNote').textContent = ''; return; }
@@ -966,9 +985,9 @@
       if (!bgmAudio.src.endsWith(src)) {
         const b = bgmList && bgmList.find((x) => x.id === bgmId);
         if (!b || !b.extracted) {
-          $('#titleBgmNote').textContent = 'BGM を取り出しています…';
+          $('#titleBgmNote').textContent = T('BGM を取り出しています…', 'Extracting the BGM…');
           const r = await (await fetch('/admin/api/viewer/bgm/' + encodeURIComponent(bgmId), { method: 'POST' })).json();
-          if (!r.ok) throw new Error(r.message || '取り出せませんでした');
+          if (!r.ok) throw new Error(r.message || T('取り出せませんでした', 'Could not extract it'));
           if (b) b.extracted = true;
         }
         if (bgmId !== (($('#titleBgm') || {}).value || '')) return; // Changed to another track while extracting
@@ -977,31 +996,31 @@
       await bgmAudio.play();
       $('#titleBgmNote').textContent = '';
     } catch (e) {
-      $('#titleBgmNote').textContent = '再生できませんでした: ' + (e.name === 'NotAllowedError' ? 'ブラウザが自動再生を止めました。画面を一度クリックしてから、BGM を入れ直してください' : e.message);
+      $('#titleBgmNote').textContent = T('再生できませんでした: ', 'Cannot play: ') + (e.name === 'NotAllowedError' ? T('ブラウザが自動再生を止めました。画面を一度クリックしてから、BGM を入れ直してください', 'the browser blocked autoplay. Click the page once, then turn the BGM on again') : e.message);
     }
   }
   async function setupTitleBgm(t) {
     if (!bgmList) { try { bgmList = await (await fetch('/admin/api/viewer/bgm')).json(); } catch (e) { bgmList = []; } }
     const sel = $('#titleBgm');
     const cands = [];   // Candidates for this title (confirmed -> estimated)
-    if (t.observed && t.observed.bgm) cands.push({ id: t.observed.bgm, tag: '確認済み' });
-    for (const e of t.events) if (e.bgm && !cands.find((c) => c.id === e.bgm)) cands.push({ id: e.bgm, tag: '推定' });
+    if (t.observed && t.observed.bgm) cands.push({ id: t.observed.bgm, tag: T('確認済み', 'confirmed') });
+    for (const e of t.events) if (e.bgm && !cands.find((c) => c.id === e.bgm)) cands.push({ id: e.bgm, tag: T('推定', 'estimated') });
     const have = new Set(bgmList.map((b) => b.id));
-    sel.innerHTML = '<option value="">(BGM なし)</option>';
+    sel.innerHTML = '<option value="">' + T('(BGM なし)', '(no BGM)') + '</option>';
     if (cands.length) {
       const g = document.createElement('optgroup');
-      g.label = 'このタイトルの候補';
+      g.label = T('このタイトルの候補', 'Candidates for this title');
       for (const c of cands) {
         const o = document.createElement('option');
         o.value = c.id;
-        o.textContent = `${c.id}(${c.tag})` + (have.has(c.id) ? '' : ' ※ファイルなし');
+        o.textContent = `${c.id} (${c.tag})` + (have.has(c.id) ? '' : T(' ※ファイルなし', ' * no file'));
         o.disabled = !have.has(c.id);
         g.appendChild(o);
       }
       sel.appendChild(g);
     }
     const g2 = document.createElement('optgroup');
-    g2.label = 'すべての BGM';
+    g2.label = T('すべての BGM', 'All BGM');
     for (const b of bgmList) { const o = document.createElement('option'); o.value = b.id; o.textContent = b.id; g2.appendChild(o); }
     sel.appendChild(g2);
     const first = cands.find((c) => have.has(c.id));
@@ -1040,7 +1059,7 @@
       } catch (e) {
         titleLogoTex = null;
         titleLogoLoading = null;
-        $('#titleBgmNote').textContent = 'ロゴを読み込めません: ' + e.message;
+        $('#titleBgmNote').textContent = T('ロゴを読み込めません: ', 'Cannot load the logo: ') + e.message;
       }
     })();
     return titleLogoLoading;
@@ -1090,7 +1109,7 @@
   // Placement fits inside the combined area of the picture and text logos of the same group (1st / 2nd) as the game logo, keeping aspect ratio.
   const evLogoTex = {};      // Logo ID -> texture
   let evLogoLoading = {};
-  const LOGO_BASIS = { row: '同じイベントの行', name: 'イベント名が一致', similar: 'イベント名が近い', sibling: '参考: 同じ番号のタイトル' };
+  const LOGO_BASIS = { row: T('同じイベントの行', 'same event row'), name: T('イベント名が一致', 'event name matches'), similar: T('イベント名が近い', 'similar event name'), sibling: T('参考: 同じ番号のタイトル', 'reference: title with the same number') };
   function ensureEventLogoTex(id) {
     if (!id) return Promise.resolve(null);
     if (evLogoTex[id]) return Promise.resolve(evLogoTex[id]);
@@ -1107,7 +1126,7 @@
         evLogoTex[id] = am.get(encodeURIComponent(id) + '.png');
         return evLogoTex[id];
       } catch (e) {
-        $('#titleBgmNote').textContent = 'イベントのロゴを読み込めません: ' + e.message;
+        $('#titleBgmNote').textContent = T('イベントのロゴを読み込めません: ', 'Cannot load the event logo: ') + e.message;
         return null;
       } finally { delete evLogoLoading[id]; }
     })();
@@ -1119,7 +1138,7 @@
     const sel = $('#titleEventLogo');
     const all = (logos || []).filter((l) => l.extracted && l.kind === 'event');
     const label = (l) => `${l.id}(${l.name})`;
-    sel.innerHTML = '<option value="">(なし)</option>';
+    sel.innerHTML = '<option value="">' + T('(なし)', '(none)') + '</option>';
     const cands = [];
     if (t.logo) { cands.push({ id: t.logo.id, basis: t.logo.basis }); for (const a of t.logo.alternatives || []) cands.push({ id: a, basis: t.logo.basis, alt: true }); }
     else {
@@ -1130,18 +1149,18 @@
     }
     if (cands.length) {
       const g = document.createElement('optgroup');
-      g.label = t.logo ? 'このタイトルに対応するイベントのロゴ' : 'このタイトルは、対応づけできませんでした(参考の候補)';
+      g.label = t.logo ? T('このタイトルに対応するイベントのロゴ', 'Event logo for this title') : T('このタイトルは、対応づけできませんでした(参考の候補)', 'No match for this title (reference candidates)');
       for (const c of cands) {
         const l = all.find((x) => x.id === c.id);
         const o = document.createElement('option');
         o.value = c.id;
-        o.textContent = (l ? label(l) : c.id) + `(${LOGO_BASIS[c.basis]}${c.alt ? '・別のイベント' : ''})`;
+        o.textContent = (l ? label(l) : c.id) + ` (${LOGO_BASIS[c.basis]}${c.alt ? T('・別のイベント', ', another event') : ''})`;
         g.appendChild(o);
       }
       sel.appendChild(g);
     }
     const g2 = document.createElement('optgroup');
-    g2.label = 'すべてのイベントのロゴ';
+    g2.label = T('すべてのイベントのロゴ', 'All event logos');
     for (const l of all) { const o = document.createElement('option'); o.value = l.id; o.textContent = label(l); g2.appendChild(o); }
     sel.appendChild(g2);
     sel.value = t.logo ? t.logo.id : '';
@@ -1151,11 +1170,11 @@
   $('#titleLogoSrc').addEventListener('change', (e) => { try { localStorage.setItem('titleLogoSrc', e.target.value); } catch (x) { /* failure to save does not affect behavior */ } });
   try { const v = localStorage.getItem('titleLogoSrc'); if (v) $('#titleLogoSrc').value = v; } catch (e) { /* keep the default */ }
 
-  $('#titlePause').addEventListener('click', (e) => { titlePaused = !titlePaused; e.target.textContent = titlePaused ? '再生' : '一時停止'; });
+  $('#titlePause').addEventListener('click', (e) => { titlePaused = !titlePaused; e.target.textContent = titlePaused ? T('再生', 'Play') : T('一時停止', 'Pause'); });
   $('#titleTime').addEventListener('input', (e) => {
     if (!title) return;
     titlePaused = true;
-    $('#titlePause').textContent = '再生';
+    $('#titlePause').textContent = T('再生', 'Play');
     const p = Number(e.target.value);
     for (const ly of title.layers) {
       const en = ly.state.getCurrent(0);
@@ -1174,27 +1193,27 @@
   $('#fTitleKind').addEventListener('input', () => renderList());
   async function loadTitles() {
     if (titles) return;
-    $('#count').textContent = '一覧を読み込み中…';
-    try { titles = await (await fetch('/admin/api/viewer/titles')).json(); } catch (e) { info('一覧を取得できません: ' + e.message, true); titles = []; }
+    $('#count').textContent = T('一覧を読み込み中…', 'Loading the list…');
+    try { titles = await (await fetch('/admin/api/viewer/titles')).json(); } catch (e) { info(T('一覧を取得できません: ', 'Cannot load the list: ') + e.message, true); titles = []; }
   }
 
   // ---------- logos (event logos and title screen logos) ----------
   // Event logos are the images pointed to by LogoResourceId in master Event.csv (Event_TitleLogo_Story_0115 etc.).
   // Title screen logos (TitleLogo etc.) are images built into the client (the server's get_title_info only returns the scale logo_scale).
   let logos = null;
-  const LOGO_KIND = { event: 'イベント', title: 'タイトル画面', other: 'その他' };
+  const LOGO_KIND = { event: T('イベント', 'Event'), title: T('タイトル画面', 'Title screen'), other: T('その他', 'Other') };
   async function loadLogos() {
     if (logos && logos.every((l) => l.extracted)) return;
-    $('#count').textContent = '一覧を読み込み中…';
+    $('#count').textContent = T('一覧を読み込み中…', 'Loading the list…');
     try {
       logos = await (await fetch('/admin/api/viewer/logos')).json();
       if (logos.some((l) => !l.extracted)) {
-        info('ロゴの画像を変換しています(初回だけ。数秒かかります)…');
+        info(T('ロゴの画像を変換しています(初回だけ。数秒かかります)…', 'Converting the logo images (first time only; takes a few seconds)…'));
         const r = await (await fetch('/admin/api/viewer/logos/extract', { method: 'POST' })).json();
-        if (!r.ok) throw new Error(r.message || '変換に失敗しました');
+        if (!r.ok) throw new Error(r.message || T('変換に失敗しました', 'Conversion failed'));
         logos = await (await fetch('/admin/api/viewer/logos')).json();
       }
-    } catch (e) { info('ロゴの一覧を取得できません: ' + e.message, true); logos = logos || []; }
+    } catch (e) { info(T('ロゴの一覧を取得できません: ', 'Cannot load the logo list: ') + e.message, true); logos = logos || []; }
   }
   function visibleLogos() {
     const q = $('#q').value.trim().toLowerCase();
@@ -1222,7 +1241,7 @@
       frag.appendChild(card);
     }
     grid.appendChild(frag);
-    $('#count').textContent = list.length + ' 枚(全 ' + (logos || []).length + ' 枚)';
+    $('#count').textContent = T(list.length + ' 枚(全 ' + (logos || []).length + ' 枚)', list.length + ' logos (of ' + (logos || []).length + ')');
   }
   function openLogo(l) {
     const v = $('#logoView');
@@ -1230,7 +1249,7 @@
     v.style.setProperty('--logobg', $('#fLogoBg').value);
     v.innerHTML = '<img alt=""><div class="cap"></div>';
     v.querySelector('img').src = '/admin/viewer-data/logo/' + encodeURIComponent(l.id) + '.png';
-    v.querySelector('.cap').textContent = `${l.id}${l.kind === 'event' ? ' — ' + l.name + '(' + l.start + '〜' + l.end + ')' : ' — ' + l.name}  ※クリックで閉じる`;
+    v.querySelector('.cap').textContent = `${l.id}${l.kind === 'event' ? ' — ' + l.name + ' (' + l.start + ' – ' + l.end + ')' : ' — ' + l.name}  ${T('※クリックで閉じる', '* click to close')}`;
   }
   $('#logoView').addEventListener('click', () => { $('#logoView').hidden = true; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#logoView').hidden = true; });
@@ -1268,7 +1287,7 @@
     }
   }
   requestAnimationFrame(frame);
-  init().catch((e) => info('一覧を取得できません: ' + e.message, true));
+  init().catch((e) => info(T('一覧を取得できません: ', 'Cannot load the list: ') + e.message, true));
 })();
 </script>
 </body>
