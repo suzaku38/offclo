@@ -991,6 +991,22 @@ app.all('/v1/account_link_auth/create_code', (req, res) => {
     accountLinkCode = { account_link_code: '0000000000', expiration_date: jstText(Date.now() + 7 * 24 * 3600 * 1000) };
     res.json({ result: accountLinkCode });
 });
+// Error reports from the game (it sends caught exceptions here). Without a response the game treats it as a
+// communication error and shows the restart popup. Logged to the console and to data/logs/client_errors.log
+// (the file is started over when it passes 1 MB) so players can share them.
+const CLIENT_ERROR_LOG = path.join(__dirname, 'data', 'logs', 'client_errors.log');
+app.post('/v1/client/error', (req, res) => {
+    const b = req.body && typeof req.body === 'object' ? req.body : {};
+    const msg = String(b.message || b.error || JSON.stringify(b));
+    console.log('!! CLIENT ERROR', b.code || '', msg.split('\n')[0].slice(0, 300));
+    try {
+        fs.mkdirSync(path.dirname(CLIENT_ERROR_LOG), { recursive: true });
+        if (fs.existsSync(CLIENT_ERROR_LOG) && fs.statSync(CLIENT_ERROR_LOG).size > 1024 * 1024) fs.unlinkSync(CLIENT_ERROR_LOG);
+        fs.appendFileSync(CLIENT_ERROR_LOG, jstText(Date.now()) + ' JST  ' + JSON.stringify(b) + '\n');
+    } catch (e) { /* keep answering even if logging fails */ }
+    res.json({ result: {} });
+});
+
 // Another version of the news / how-to-play / library page (the game sometimes opens contents/tab_contents2.html). Return the same page
 app.get('/contents/tab_contents2.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'contents', 'tab_contents.html'));
