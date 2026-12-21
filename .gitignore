@@ -15,6 +15,7 @@ ssl/
 public/*
 !public/v1/
 legeclox_cl/
+android_assets/
 files/
 dump/
 data/master_csv/
