@@ -1,5 +1,5 @@
 """
-Machine-translate character story scenarios with PLaMo 3 Translate (llama.cpp's llama-server).
+Machine-translate character story and event story scenarios with PLaMo 3 Translate (llama.cpp's llama-server).
 Standard library only, so the same code runs here (tools/translate_en_extra.py uses it) and on another machine
 such as Google Colab (see tools/colab_scenario_mt.ipynb).
 
@@ -13,7 +13,7 @@ Run on another machine:
        then python -I tools/build_en_assets.py
 
 jobs.json: {"version": 1, "speakers": {Japanese speaker: official English}, "names": {Japanese name: English name},
-            "files": [{"name": asset name, "heroine": English character name, "msgs": {word index: Japanese}}]}
+            "files": [{"name": asset name, "heroine": English character name, "story": what the story is (optional; event stories etc.), "msgs": {word index: Japanese}}]}
 Output: <out>/<scenario>.json = {"name": asset name, "lines": {word index: {"ja": ..., "en": ...}}}
 (the format of data/en_assets/scenario_mt/)
 """
@@ -108,8 +108,9 @@ SPEAKER_CONTEXT = ('Speaker name shown above a line in a story of a fantasy game
                    'Output only the English label.')
 
 
-def translate_messages(llm, msgs, lines, heroine, speakers, gl_names, budget=None):
+def translate_messages(llm, msgs, lines, heroine, speakers, gl_names, budget=None, story=None):
     """Translate the speaker names and lines of one scenario.
+    story: what the story is (told to the LLM, e.g. 'an event story'). Without it, the character story of heroine
     msgs: {word index (int): Japanese} (tools/evsc.py messages()), lines: {"index": {"ja", "en"}} (updated in place),
     speakers: Japanese speaker => official English, gl_names: Japanese name => English name (glossary).
     budget: [number of texts still allowed] or None (no limit). Returns a Counter (speaker, line, ng)"""
@@ -144,9 +145,9 @@ def translate_messages(llm, msgs, lines, heroine, speakers, gl_names, budget=Non
             continue
         ja = join_ja(s.replace('$n', '\n'))
         gl = [g for g in GLOSSARY if g[0] in ja] + [(a, b) for a, b in gl_names.items() if a in ja]
-        ctx = ('A scene from the character story of %s in a Japanese fantasy strategy game. The player character is the Captain (隊長). '
+        ctx = ('A scene from %s in a Japanese fantasy strategy game. The player character is the Captain (隊長). '
                '%s stands for the player\'s name: keep it exactly as it is. This line is spoken by %s.%s'
-               % (heroine, NAME_TAG, speaker or 'the narrator', ('\nPrevious lines:\n' + '\n'.join(prev)) if prev else ''))
+               % (story or 'the character story of ' + heroine, NAME_TAG, speaker or 'the narrator', ('\nPrevious lines:\n' + '\n'.join(prev)) if prev else ''))
         best = None
         near = None  # English with a few kana left: used (romanized) only if no try is clean
         for temp in (0.0, 0.3, 0.6):
@@ -215,7 +216,7 @@ def run_jobs(jobs, out_dir, url, workers=1):
         d['name'] = job['name']
         lines = d.setdefault('lines', {})
         msgs = {int(k): v for k, v in job['msgs'].items()}
-        cnt = translate_messages(llm, msgs, lines, job.get('heroine', ''), speakers, names)
+        cnt = translate_messages(llm, msgs, lines, job.get('heroine', ''), speakers, names, story=job.get('story'))
         save_json(p, d)
         with lock:
             state['done'] += 1

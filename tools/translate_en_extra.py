@@ -40,10 +40,13 @@ Usage (in the server folder):
     python -I tools/translate_en_extra.py --url http://127.0.0.1:8080         # use a server already running
     python -I tools/build_lang_master.py                                       # then rebuild the English master
 Options: --limit N (translate at most N rows/texts), --redo-voice (translate every voice row again),
-         --parts voice,text,scenario (what to translate after the names; default all),
-         --episodes 1,2,3 (which character story episodes; default 1), --chars <CharacterID>,... (only these characters)
+         --parts voice,text,general,scenario (what to translate after the names; default all.
+             general: event, quest, item and mission names and texts, GENERAL_TABLES),
+         --episodes 1,2,3 (which character story episodes; default 1), --chars <CharacterID>,... (only these characters),
+         --events (instead of character stories, the event stories sc_event*.evsc.bytes that have no English version)
 Scenarios on another machine (Google Colab etc.; tools/scenario_mt.py, tools/colab_scenario_mt.ipynb):
     python -I tools/translate_en_extra.py --export-scenarios jobs.json --episodes 2,3   # no LLM needed
+    python -I tools/translate_en_extra.py --export-scenarios jobs_events.json --events  # event stories
     python -I tools/translate_en_extra.py --import-scenarios <folder of the translated json files>
 """
 import hashlib
@@ -182,12 +185,19 @@ def build_names(llm, jp_chars, en_chars, need):
 
 
 # ---- skills, engage skills, profiles (translated by text: the same Japanese text gets the same English) ----
-SKILL_COLS = ['FirstSettingValue', 'SecondSettingValue', 'ThirdSettingValue', 'FourthSettingValue', 'FifthSettingValue', 'SixthSettingValue']
+# Skill names are in SkillSettingType 26 rows (FirstSettingValue...) and 2 rows (MainSettingValue)
+SKILL_COLS = ['MainSettingValue', 'FirstSettingValue', 'SecondSettingValue', 'ThirdSettingValue', 'FourthSettingValue', 'FifthSettingValue', 'SixthSettingValue']
 # table -> columns, and rows to leave alone (SkillSettingType 28 uses Japanese names as IDs)
 TEXT_TABLES = [
     ('Skill/SkillListActive.csv', SKILL_COLS, {'SkillSettingType': ['28']}),
     ('Skill/SkillListPassive.csv', SKILL_COLS, {'SkillSettingType': ['28']}),
     ('Skill/SkillListTalent.csv', SKILL_COLS, {'SkillSettingType': ['28']}),
+    ('Skill/SkillListSupportAbility.csv', SKILL_COLS, {'SkillSettingType': ['28']}),
+    ('Skill/SkillListSupportPassive.csv', SKILL_COLS, {'SkillSettingType': ['28']}),
+    ('Skill/SkillListEquipment.csv', SKILL_COLS, {'SkillSettingType': ['28']}),
+    ('Skill/SkillListEventBonus.csv', SKILL_COLS, {'SkillSettingType': ['28']}),
+    ('Skill/SkillListAbyssalMazeQuest.csv', SKILL_COLS, {'SkillSettingType': ['28']}),
+    ('Skill/SkillListOracleLiberator.csv', SKILL_COLS, {'SkillSettingType': ['28']}),
     ('Engage/EngageSkill.csv', ['EffectDescription'], {}),
     ('Character/CharacterProfileText.csv', ['ProfileText'], {}),
     ('Story/StoryList.csv', ['StoryName'], {}),
@@ -250,7 +260,7 @@ def text_cells(jz, ez):
             g = lambda f, k: f[ix[k]] if k in ix and ix[k] < len(f) else ''
             if any(g(a, k) in v for k, v in skip.items()):
                 continue
-            kind = ('title' if n in TITLE_TABLES else 'name' if g(a, 'SkillSettingType') == '26'
+            kind = ('title' if n in TITLE_TABLES else 'name' if g(a, 'SkillSettingType') in ('26', '2')
                     else 'profile' if 'ProfileText' in cols else 'desc')
             for i in ci:
                 v = a[i] if i < len(a) else ''
@@ -342,6 +352,160 @@ def translate_texts(llm, jz, ez, en_name, limit):
         print('%s: 対象 %d 文、今回 %s -> %s' % (n, len(cells), dict(cnt), os.path.relpath(p, ROOT)))
 
 
+# ---- other text the overseas version lacks: event, quest, item and mission names and texts ----
+# table, columns, kind ('name': short names and titles, 'text': sentences), what it is (told to the LLM)
+GENERAL_TABLES = [
+    ('Event/Event.csv', ['EventName'], 'name', 'event names'),
+    ('Event/ReEventGroup.csv', ['Summary'], 'text', 'summaries of past events in the event story archive'),
+    ('Event/ReEventGroup.csv', ['ReleaseDateText', 'ReleaseGroupDateText'], 'name', 'dates when past events were held (e.g. "Held in August 2024")'),
+    ('Quest/EventQuest.csv', ['Name'], 'name', 'names of event quests'),
+    ('Quest/QuestGroup.csv', ['Name'], 'name', 'names of quest groups (story chapters and event stages)'),
+    ('Quest/QuestGroupSet.csv', ['QuestGroupSetName', 'QuestGroupSetChapterName'], 'name', 'names of quest group sets and chapters'),
+    ('Quest/MainQuest.csv', ['Name'], 'name', 'names of main story quests'),
+    ('Quest/MainQuestPhaseShiftSet.csv', ['Title'], 'name', 'titles of main story parts'),
+    ('Quest/AbyssalMazeQuest.csv', ['Name'], 'name', 'names of Abyssal Maze quests'),
+    ('Quest/OracleLiberatorQuest.csv', ['Name'], 'name', 'names of Oracle Liberator quests'),
+    ('Quest/RecollectionTower.csv', ['Name'], 'name', 'names of Tower of Recollection floors'),
+    ('Quest/StarForceQuest.csv', ['Name'], 'name', 'names of Star Force quests'),
+    ('Quest/GuildQuest.csv', ['Name'], 'name', 'names of guild quests'),
+    ('Quest/Album.csv', ['Title'], 'name', 'titles of story album entries'),
+    ('Quest/Album.csv', ['Summary'], 'text', 'summaries of story album entries'),
+    ('BoardGame/BoardGameData.csv', ['BoardGameName'], 'name', 'names of Legeroku (board game) events'),
+    ('BoardGame/BoardGameCampaign.csv', ['Name'], 'name', 'names of Legeroku campaigns'),
+    ('BoardGame/BoardGameCampaign.csv', ['Description'], 'text', 'descriptions of Legeroku campaigns'),
+    ('AbyssalMaze/AbyssalMaze.csv', ['SpecialBoostedDescription', 'RewardObtainmentText'], 'text', 'texts of the Abyssal Maze'),
+    ('AbyssalMaze/BuffEffectCategory.csv', ['BuffEffectCategoryText'], 'text', 'buff categories of the Abyssal Maze'),
+    ('AbyssalMaze/SpecialCharacterEffect.csv', ['BoostText'], 'text', 'boost texts of the Abyssal Maze'),
+    ('AbyssalMaze/TenmeiBuff.csv', ['DisplayText'], 'text', 'buff effects of the Abyssal Maze'),
+    ('ForceType/TenmeiType.csv', ['Name'], 'name', 'names of destiny types'),
+    ('OracleLiberator/OracleAdmission.csv', ['OracleAdmissionText'], 'text', 'texts of the Oracle Liberator'),
+    ('OracleLiberator/OracleBattleEffect.csv', ['OracleBattleEffectText'], 'text', 'battle effects of the Oracle Liberator'),
+    ('OracleLiberator/OracleEffectGroup.csv', ['OracleText'], 'text', 'effects of the Oracle Liberator'),
+    ('BattleCondition/TrialCondition.csv', ['Explanation'], 'text', 'battle conditions'),
+    ('BattleCondition/WinCondition.csv', ['Explanation'], 'text', 'battle victory conditions'),
+    ('Item/ItemList.csv', ['Name'], 'name', 'item names'),
+    ('Item/ItemList.csv', ['Description'], 'text', 'item descriptions'),
+    ('Item/HowToGetByItem.csv', ['HowToGet'], 'text', 'where to get an item'),
+    ('Item/PlayerIconFrameList.csv', ['ConditionDescription'], 'text', 'conditions to get a player icon frame'),
+    ('Mission/LimitedMission.csv', ['MissionGroupName'], 'name', 'names of limited-time mission groups'),
+    ('Mission/LimitedMission.csv', ['VoiceText'], 'text', 'lines a heroine says on the mission screen'),
+    ('Mission/LimitedMissionContent.csv', ['MissionDescription'], 'text', 'mission descriptions'),
+    ('Mission/NormalMissionContent.csv', ['MissionDescription'], 'text', 'mission descriptions'),
+    ('QuestCampaign/QuestCampaign.csv', ['Name'], 'name', 'names of quest campaigns'),
+    ('QuestCampaign/QuestCampaign.csv', ['Description'], 'text', 'descriptions of quest campaigns'),
+    ('ReceiveFragmentCampaign/ReceiveFragmentCampaign.csv', ['Name'], 'name', 'names of fragment campaigns'),
+    ('ReceiveFragmentCampaign/ReceiveFragmentCampaign.csv', ['Description'], 'text', 'descriptions of fragment campaigns'),
+    ('LoginBonus/LoginBonusList.csv', ['Title'], 'name', 'login bonus titles'),
+    ('ClassUp/ClassUpLevelParameter.csv', ['ClassName'], 'name', 'class names of a character (class up stages)'),
+    ('ClassUp/ClassUpLevelParameter.csv', ['EffectDescription'], 'text', 'class up effects'),
+    ('ReleaseContentsSetting/ReleaseContentsSetting.csv', ['ContentName'], 'name', 'names of game features that unlock'),
+    ('EquipmentEnchant/DoubleEnchantEffect.csv', ['SynergyTwoDescription'], 'text', 'equipment enchant synergy effects'),
+    ('GroundRule/DownloadTips.csv', ['Title'], 'name', 'titles of tips shown while downloading'),
+    ('GroundRule/DownloadTips.csv', ['Message'], 'text', 'tips shown while downloading'),
+    ('FooterCategoryNotice/FooterCategoryNotice.csv', ['Text'], 'text', 'notices on the menu'),
+    ('Tutorial/TutorialCommand.csv', ['Text'], 'text', 'tutorial messages'),
+]
+PLACEHOLDER = re.compile(r'\{\d+\}|<[^>]+>|\$n|\\n')
+
+
+def general_cells(jz, ez):
+    """{table: {"columns": [...], "cells": {raw ja: (kind, what)}, "pairs": {ja: official en}}} still Japanese after the English overlay"""
+    from build_lang_master import localize_table
+    out = {}
+    for n, cols, kind, what in GENERAL_TABLES:
+        if n not in jz.namelist():
+            continue
+        t = out.setdefault(n, {'columns': [], 'cells': {}, 'pairs': {}})
+        t['columns'] += cols
+        jt = jz.read(n).decode('utf-8')
+        try:
+            et = ez.read(n).decode('utf-8', errors='replace').lstrip('\ufeff')
+            loc = localize_table(n, jt, et, []) or jt
+        except KeyError:
+            loc = jt
+        ja, lo = client_records(jt), client_records(loc)
+        h = ja[1][1]
+        ci = [i for i, k in enumerate(h) if k in cols]
+        for (_, a), (_, b) in zip(ja[2:], lo[2:]):
+            for i in ci:
+                v = a[i] if i < len(a) else ''
+                if not has_ja(v) or v.strip() in UNUSED:
+                    continue
+                w = b[i] if i < len(b) else ''
+                if w.strip() and not has_ja(w):
+                    t['pairs'].setdefault(v, w)
+                    continue
+                t['cells'].setdefault(v, (kind, what))
+    return out
+
+
+def translate_general(llm, jz, ez, gl_names, limit):
+    tabs = general_cells(jz, ez)
+    allpairs = {k: v for t in tabs.values() for k, v in t['pairs'].items() if len(k) < 200}
+    done = 0
+    for n, t in tabs.items():
+        if not t['cells']:
+            continue
+        p, d = load_extra(n, None)
+        d = {'mode': 'text', 'columns': t['columns'], 'skip': {}, 'map': d.get('map', {})}
+        mp = d['map']
+        cnt = Counter()
+        t0 = time.time()
+        pool = t['pairs'] or allpairs
+        keys = list(pool)
+        grams = {k: set(k[i:i + 2] for i in range(len(k) - 1)) for k in keys}
+
+        def similar(s, k=4):
+            g = set(s[i:i + 2] for i in range(len(s) - 1))
+            sc = sorted(((len(g & grams[x]) / (len(g | grams[x]) or 1), x) for x in keys), reverse=True)
+            return [x for _, x in sc[:k]]
+        for v, (kind, what) in t['cells'].items():
+            if v in mp and not mp[v].get('_ng') and not mp[v].get('_check'):
+                continue
+            if limit and done >= limit:
+                break
+            s = PAD.sub('', v).strip()
+            off = allpairs.get(v)
+            gl = [g for g in GLOSSARY if g[0] in s] + [(a, b) for a, b in gl_names.items() if a in s]
+            ctx = ('These are %s in a Japanese fantasy strategy game (the player is called Captain). %s'
+                   'Keep tags such as <color=...>, {0} and $n exactly as they are. Official examples from the same game:\n'
+                   % (what, 'Translate as a short title. ' if kind == 'name' else '')
+                   + '\n'.join('JA: %s\nEN: %s' % (e.replace('\n', ' / '), pool[e].replace('\n', ' / ')) for e in similar(s)))
+            row = None
+            if off:
+                row = {'en': off, '_by': 'official'}
+            else:
+                best = None
+                for temp in (0.0, 0.3, 0.6, 0.9):
+                    en = clean_lines(llm.translate(s, gl[:24], ctx, temp)).replace('……', '...').replace('…', '...')
+                    if kind == 'name':
+                        en = title_case(en.replace('\n', ' '))
+                    if not en or has_ja(en) or '<|plamo' in en or len(en) > len(s) * 8 + 40:
+                        continue
+                    ok_tag = sorted(PLACEHOLDER.findall(en)) == sorted(PLACEHOLDER.findall(s))
+                    ok_nl = en.count('\n') == s.count('\n')
+                    ok_num = numbers(en) == numbers(s)
+                    score = ok_tag * 4 + ok_nl * 2 + ok_num
+                    if best is None or score > best[0]:
+                        best = (score, en)
+                    if score == 7:
+                        break
+                if best:
+                    row = {'en': best[1], '_by': 'llm'}
+                    if best[0] < 7:
+                        row['_check'] = ' '.join(w for bit, w in ((4, 'tags'), (2, 'newlines'), (1, 'numbers')) if not best[0] & bit)
+            if not row:
+                row = {'en': '', '_ng': True}
+            mp[v] = row
+            cnt[row.get('_by', 'ng')] += 1
+            done += 1
+            if done % 20 == 0:
+                save_extra(p, d)
+                print('  %s: %d / %d (%.0f 秒 / s)' % (n, sum(cnt.values()), len(t['cells']), time.time() - t0), flush=True)
+        save_extra(p, d)
+        print('%s: 対象 %d 文、今回 %s -> %s' % (n, len(t['cells']), dict(cnt), os.path.relpath(p, ROOT)), flush=True)
+
+
 # ---- scenarios: character stories (episode 1 by default; episodes 2 and later are bedroom scenes) ----
 EN_ASSETS = os.path.join(ROOT, 'data', 'en_assets')
 SCENARIO_DIR = os.path.join(EN_ASSETS, 'scenario_mt')  # read by tools/build_en_assets.py (shared by the server copies)
@@ -378,6 +542,12 @@ def scenario_targets(jz, episodes=('1',), chars=None):
             return False
         return sum(1 for v in msgs.values() if has_ja(v)) * 2 < len(msgs)
     out = []
+    if episodes == 'events':
+        # Event stories (sc_event<event>_<chapter>_<section>.evsc.bytes, and _koma for the comic panels)
+        for n in sorted(jp):
+            if re.match(r'^adv/scenario/sc_event\d+_\d+_\d+(_koma)?\.evsc\.bytes$', n) and os.path.exists(os.path.join(PUBLIC_DIR, 'pcr', *n.split('/'))) and not has_english(n):
+                out.append((n, ''))
+        return out
     for r in table(jz, 'Story/StoryList.csv'):
         m = re.match(r'^Story_Char_(\w+)_(\d+)$', r['StoryId'])
         n = 'adv/scenario/%s.evsc.bytes' % r['AdvResourceID']
@@ -387,7 +557,7 @@ def scenario_targets(jz, episodes=('1',), chars=None):
 
 
 def official_speakers():
-    """Japanese speaker name => official English, from the episode-1 scenarios that have an English version"""
+    """Japanese speaker name => official English, from the scenarios that have an English version (character story episode 1 and event stories)"""
     import evsc
     from asset_root import PUBLIC_DIR
     jp = read_file_info(os.path.join(PUBLIC_DIR, 'pcr', 'fileInfo'))
@@ -395,7 +565,7 @@ def official_speakers():
     spk = {}
     for n in jp:
         ep = os.path.join(EN_ASSETS, 'pcg', *n.split('/'))
-        if not re.match(r'adv/scenario/cs_.*_01\.evsc\.bytes$', n) or n not in en or en[n]['Hash'] == jp[n]['Hash'] or not os.path.exists(ep):
+        if not re.match(r'adv/scenario/(cs_.*_01|sc_event\d+_\d+_\d+)\.evsc\.bytes$', n) or n not in en or en[n]['Hash'] == jp[n]['Hash'] or not os.path.exists(ep):
             continue
         try:
             js = evsc.strings(evsc.asset_script(open(os.path.join(PUBLIC_DIR, 'pcr', *n.split('/')), 'rb').read()))
@@ -419,8 +589,12 @@ def scenario_jobs(jz, en_name, episodes=('1',), chars=None):
     files = []
     for n, cid in targets:
         msgs = evsc.messages(evsc.asset_script(open(os.path.join(PUBLIC_DIR, 'pcr', *n.split('/')), 'rb').read()))
-        files.append({'name': n, 'heroine': en_name.get(cid, ''), 'msgs': {str(k): v for k, v in msgs.items()}})
-    print('シナリオ / scenarios: 第 %s 話で英語版の無いもの %d 本(公式の話者名 %d)' % (','.join(episodes), len(targets), len(speakers)))
+        job = {'name': n, 'heroine': en_name.get(cid, ''), 'msgs': {str(k): v for k, v in msgs.items()}}
+        if episodes == 'events':
+            job['story'] = 'an event story'
+        files.append(job)
+    what = 'イベントストーリー / event stories' if episodes == 'events' else '第 %s 話 / episode %s' % ((','.join(episodes),) * 2)
+    print('シナリオ / scenarios: %s で英語版の無いもの %d 本(公式の話者名 %d)' % (what, len(targets), len(speakers)))
     return speakers, files
 
 
@@ -437,7 +611,7 @@ def translate_scenarios(llm, jz, en_name, gl_names, limit, episodes=('1',), char
         d['name'] = job['name']
         lines = d.setdefault('lines', {})
         msgs = {int(k): v for k, v in job['msgs'].items()}
-        cnt = translate_messages(llm, msgs, lines, job['heroine'], speakers, gl_names, budget)
+        cnt = translate_messages(llm, msgs, lines, job['heroine'], speakers, gl_names, budget, story=job.get('story'))
         os.makedirs(SCENARIO_DIR, exist_ok=True)
         save_extra(p, d)
         print('  %s: %s' % (job['name'], dict(cnt)))
@@ -510,8 +684,8 @@ def main(argv):
         return d
     url, exe, model = opt('--url'), opt('--llama-server'), opt('--model')
     limit = int(opt('--limit', '0') or 0)
-    run = set((opt('--parts') or 'voice,text,scenario').split(','))
-    episodes = tuple((opt('--episodes') or '1').split(','))
+    run = set((opt('--parts') or 'voice,text,general,scenario').split(','))
+    episodes = 'events' if '--events' in argv else tuple((opt('--episodes') or '1').split(','))
     chars = set(opt('--chars').split(',')) if opt('--chars') else None
     if opt('--import-scenarios'):
         import_scenarios(opt('--import-scenarios'))
@@ -633,7 +807,11 @@ def main(argv):
         if 'text' in run:
             translate_texts(llm, jz, ez, en_name, limit)
 
-        # 4. character stories (episode 1 unless --episodes)
+        # 4. other text: event, quest, item and mission names and texts
+        if 'general' in run:
+            translate_general(llm, jz, ez, gl_names, limit)
+
+        # 5. character stories (episode 1 unless --episodes)
         if 'scenario' in run:
             translate_scenarios(llm, jz, en_name, gl_names, limit, episodes, chars)
         print('次に / next: python -I tools/build_lang_master.py')
