@@ -650,6 +650,12 @@ app.all('/v1/user/update_user_data', (req, res) => {
             const inventory = require('./lib/inventory');
             data.result.userData = inventory.overlayUserData({ ...data.result.userData, ...inventory.userData() });
         }
+        // Stars and trials saved from battle/win (lib/quest.js)
+        if (data.result) {
+            const quest = require('./lib/quest');
+            data.result.achievementList = quest.achievementList();
+            data.result.trialList = quest.trialList();
+        }
         return res.json(data);
     } catch (e) { console.error('update_user_data:', e.message); }
 
