@@ -16,7 +16,8 @@ const { L } = require('./lib/lang'); // language of console text (English when "
     }
 }
 
-const port = 443;
+// Listening port. 443 by default; the Android build (server inside the game app) cannot use ports below 1024, so it sets OFFCLO_PORT
+const port = Number(process.env.OFFCLO_PORT) || 443;
 // For DMM domains (called by the PC version), use the dedicated certificate (ssl/capture_dmm.*). If absent, behave as before
 const DMM_TLS_NAMES = ['api.store.games.dmm.com', 'ae.recibo.games.dmm.com', 'log.client-netgame.dmm.com'];
 let dmmCtx = null;
@@ -71,6 +72,41 @@ app.use('/v1', (req, res, next) => {
 });
 app.use(compression());
 app.use(express.json());
+
+// The native clients (PC version winr, Android dgs) are kept "not in a guild" (see load_mypage_data).
+// Recorded responses (battle/win, quest/skip, etc.) carry the recorder's guild ("in a guild"); passing that on makes the
+// client look for the guild chat room while rebuilding my page (SmallMenuViewModel.Build) and my page stops with only the
+// background shown. So for native clients, blank result.guild_internal_data in every /v1 response.
+const NATIVE_PLATFORMS = ['winr', 'dgs'];
+app.use('/v1', (req, res, next) => {
+    if (!NATIVE_PLATFORMS.includes(String(req.headers.platform || '').toLowerCase())) return next();
+    const blank = (o) => {
+        const r = o && typeof o === 'object' ? o.result : null;
+        if (r && typeof r === 'object' && !Array.isArray(r) && r.guild_internal_data && !(Array.isArray(r.guild_internal_data) && !r.guild_internal_data.length)) {
+            r.guild_internal_data = [];
+            return true;
+        }
+        return false;
+    };
+    const json = res.json.bind(res);
+    res.json = (o) => { blank(o); return json(o); };
+    const send = res.send.bind(res);
+    res.send = (b) => {
+        const text = Buffer.isBuffer(b) ? b.toString('utf8') : b;
+        if (typeof text === 'string' && text.includes('"guild_internal_data"')) {
+            try {
+                const o = JSON.parse(text);
+                if (blank(o)) {
+                    res.removeHeader('Content-Length');
+                    if (!res.get('Content-Type')) res.type('application/json');
+                    return send(JSON.stringify(o));
+                }
+            } catch (e) { /* not JSON: send as is */ }
+        }
+        return send(b);
+    };
+    next();
+});
 
 // Replay of recorded real-server responses (quests, battles, profile changes, etc.). Registered before the old placeholder responses
 require('./lib/replay')(app);
@@ -134,6 +170,8 @@ app.use((req, res, next) => {
 // (/vendor/ and /contents/ in the pages fall through to the normal public folder if not in this folder)
 const notificationStatic = express.static(path.join(paths.PUBLIC, 'notification'));
 app.use((req, res, next) => (req.hostname === 'notification.legend-clover.net' ? notificationStatic(req, res, next) : next()));
+// The Android build sends everything to one address (127.0.0.1:OFFCLO_PORT), so the same pages are also served under /notification/
+app.use('/notification', notificationStatic);
 
 // Serve external CDN JS (Google / gstatic) at the same paths. The pages read /vendor/ directly so this is normally unused,
 // but the same files are returned if hosts points ajax.googleapis.com / www.gstatic.com at this server.
@@ -362,8 +400,8 @@ app.all('/gadgets/makeRequest', (req, res) => {
     // cases are normalized to pcr notation for matching, and the response is keyed by the requested URL
     const requestedUrl = payload.url;
     const normalizedUrl = String(requestedUrl || '')
-        .replace(/^https:\/\/pc[gr]\.legend-clover\.net/, 'https://pcr.legend-clover.net')
-        .replace(/\/get_all\/pc[gr]$/, '/get_all/pcr');
+        .replace(/^https:\/\/(?:pc[gr]|dgs|gps)\.legend-clover\.net/, 'https://pcr.legend-clover.net')
+        .replace(/\/get_all\/(?:pc[gr]|dgs|gps)$/, '/get_all/pcr');
     const escapeUrl = (u) => String(u).replace(/\//g, '\\/');
 
     switch (normalizedUrl) {
@@ -609,6 +647,12 @@ app.all('/v1/user/receive_one_time_operation', (req, res) => {
 
 app.all('/v1/tutorial/skip', (req, res) => {
     const jsonPath = path.join(__dirname, 'public', 'v1', 'tutorial', 'skip.json');
+    // Return the profile with current values (the record's default name is Japanese; see state.profile)
+    try {
+        const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8').replace(/^\uFEFF/, ''));
+        if (data.result && data.result.userData) Object.assign(data.result.userData, require('./lib/state').profile());
+        return res.json(data);
+    } catch (e) { console.error('tutorial/skip:', e.message); }
 
     // Check that the file exists
     if (!fs.existsSync(jsonPath)) {
@@ -965,11 +1009,14 @@ app.all('/v1/payment/update_use_currency', async (req, res) => {
     res.json(titleInfo);
 });
 
+// The native clients (PC version winr, Android DMM store version dgs) share the same code and need the same workarounds below
+const isNativeClient = (req) => ['winr', 'dgs'].includes(String(req.headers.platform || '').toLowerCase());
+
 // Return in the same shape as the real-server response (data/chat_rooms.json). The PC version raises a network error if the shape differs
 app.all('/v1/chat/rooms', (req, res) => {
     // The browser version's my-page is in a guild (guild_internal_data present), so return the earlier response that contains the guild room.
     // Without a room, the guild topicId becomes null and it stops with an exception from a WebSocket error
-    if (String(req.headers.platform || '').toLowerCase() !== 'winr') {
+    if (!isNativeClient(req)) {
         try {
             const old = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'replay', 'chat_rooms.json'), 'utf8'));
             return res.json(old.entries[0].response);
@@ -1199,7 +1246,7 @@ app.all('/v1/payment/get_stone_balance_detail', (req, res) => {
 app.all('/v1/user/load_mypage_data', (req, res) => {
     // The PC version (platform=winr), when in a guild, looks for the guild chat room while building the my-page small menu and throws if absent (SmallMenuViewModel.Build).
     // The real server's response today was not in a guild (guild_internal_data empty), so return that state to the PC version.
-    if (String(req.headers.platform || '').toLowerCase() === 'winr') {
+    if (isNativeClient(req)) {
         try {
             const mp = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'v1', 'user', 'load_mypage_data.json'), 'utf8'));
             if (mp.result) mp.result.guild_internal_data = [];
@@ -1242,8 +1289,8 @@ const httpsServer = https.createServer(options, app);
 // Stand-in for chat delivery (WebSocket). With realtime-pubsub-prod.dev-alter.net pointed at this PC in hosts and that name
 // in the server certificate, the client stops reconnecting every second (lib/pubsub.js, tools/make_cert.js)
 require('./lib/pubsub').attach(httpsServer);
-httpsServer.listen(...(LAN ? [443] : [443, '127.0.0.1']), () => {
-    console.log('HTTPS Server running on port 443');
+httpsServer.listen(...(LAN ? [port] : [port, '127.0.0.1']), () => {
+    console.log('HTTPS Server running on port ' + port);
     const names = ['front', 'misc', 'asset', 'pcr', 'pcg', 'winr', 'tellme', 'master', 'notification'].map((n) => n + '.legend-clover.net');
     const base = 'https://front.legend-clover.net';
     console.log('');
@@ -1259,9 +1306,9 @@ httpsServer.listen(...(LAN ? [443] : [443, '127.0.0.1']), () => {
     console.log('');
 }).on('error', (err) => {
     if (err.code === 'EACCES') {
-        console.error('Port 443 requires elevated privileges');
+        console.error('Port ' + port + ' requires elevated privileges');
     } else if (err.code === 'EADDRINUSE') {
-        console.error('Port 443 is already in use');
+        console.error('Port ' + port + ' is already in use');
     } else {
         console.error('Error starting server:', err);
     }
