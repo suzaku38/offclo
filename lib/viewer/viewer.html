@@ -152,6 +152,7 @@
       <label title="This game's textures use premultiplied alpha, so normally keep this on. If cheeks or edges look dark, check that it is on." data-ja-title="このゲームのテクスチャは乗算済みアルファなので、通常はオン。頬や縁が暗く見えるときはオンになっているか確認する"><input id="pma" type="checkbox" checked> <span data-ja="乗算済みアルファ">Premultiplied alpha</span></label>
       <button id="bReset" data-ja="表示をリセット">Reset view</button>
       <button id="bSave" data-ja="PNG保存">Save PNG</button>
+      <span title="Export the whole character in the current pose as a transparent PNG at the texture's own resolution (1×), independent of the window size and zoom" data-ja-title="今のポーズのキャラ全体を、ウィンドウの大きさやズームに関係なく、テクスチャ本来の解像度(1×)の透過 PNG で書き出す"><button id="bExport" data-ja="原寸で書き出し">Export full-res</button> <select id="exportScale" aria-label="Export scale" data-ja-aria-label="書き出しの倍率"><option value="1">1×</option><option value="2">2×</option><option value="0.5">0.5×</option></select></span>
     </div>
     <div class="toolbar" id="imgBar" hidden>
       <span id="imgTitle" style="font-weight:600" data-ja="画像を選んでください">Select an image</span>
@@ -516,6 +517,76 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
+  });
+  // Export full-res: draw the skeleton in its current pose into an offscreen framebuffer sized to its bounds, at 1 skeleton unit
+  // = 1 pixel × the chosen scale (the skeleton is read with scale 1, so 1× is the textures' own resolution), on a transparent background.
+  // The game's textures use premultiplied alpha, so the pixels read back are premultiplied: divide by alpha for the PNG.
+  $('#bExport').addEventListener('click', () => {
+    if (!model || !current) return;
+    const { skeleton } = model;
+    const off = new spine.Vector2(), size = new spine.Vector2();
+    skeleton.getBounds(off, size, []);
+    if (!(size.x > 0 && size.y > 0)) return info(T('書き出す絵がありません', 'Nothing to export'), true);
+    const max = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), 16384);
+    const pad = 4;
+    let scale = Number($('#exportScale').value) || 1;
+    if ((size.x * scale + pad * 2) > max || (size.y * scale + pad * 2) > max) scale = Math.min((max - pad * 2) / size.x, (max - pad * 2) / size.y);
+    const w = Math.ceil(size.x * scale) + pad * 2, h = Math.ceil(size.y * scale) + pad * 2;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const px = new Uint8Array(w * h * 4);
+    try {
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('framebuffer ' + w + '×' + h);
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      const cam = renderer.camera;
+      cam.position.x = off.x + size.x / 2;
+      cam.position.y = off.y + size.y / 2;
+      cam.zoom = 1 / scale;
+      cam.setViewport(w, h);
+      renderer.begin();
+      renderer.drawSkeleton(skeleton, $('#pma').checked);
+      renderer.end();
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    } catch (e) {
+      info(T('書き出せませんでした: ', 'Export failed: ') + e.message, true);
+      return;
+    } finally {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(fb);
+      gl.deleteTexture(tex);
+      gl.viewport(0, 0, canvas.width, canvas.height); // the next frame sets the camera again
+    }
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    const c2 = out.getContext('2d');
+    const img = c2.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      const src = (h - 1 - y) * w * 4, dst = y * w * 4; // WebGL rows are bottom-up
+      for (let x = 0; x < w * 4; x += 4) {
+        const a = px[src + x + 3];
+        const k = a ? 255 / a : 0;
+        img.data[dst + x] = Math.min(255, Math.round(px[src + x] * k));
+        img.data[dst + x + 1] = Math.min(255, Math.round(px[src + x + 1] * k));
+        img.data[dst + x + 2] = Math.min(255, Math.round(px[src + x + 2] * k));
+        img.data[dst + x + 3] = a;
+      }
+    }
+    c2.putImageData(img, 0, 0);
+    out.toBlob((b) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = `${current.id}_${part}_${$('#anim').value || 'frame'}_${w}x${h}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+    info(T(`${w}×${h} の透過 PNG を書き出しました`, `Exported a ${w}×${h} transparent PNG`) + (scale !== (Number($('#exportScale').value) || 1) ? ' / ' + T(`大きすぎるので ${scale.toFixed(2)}× に縮めました`, `Too large; scaled down to ${scale.toFixed(2)}×`) : ''));
   });
   ['q', 'fKind', 'fRarity'].forEach((id) => $('#' + id).addEventListener('input', () => renderList()));
 
