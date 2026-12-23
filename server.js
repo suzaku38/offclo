@@ -72,6 +72,8 @@ app.use('/v1', (req, res, next) => {
 });
 app.use(compression());
 app.use(express.json());
+// Report the gem balance as paid gems so goods priced in paid gems can be bought (lib/gem_balance.js, "gemsAsPaid")
+require('./lib/gem_balance').attach(app);
 
 // The native clients (PC version winr, Android dgs) are kept "not in a guild" (see load_mypage_data).
 // Recorded responses (battle/win, quest/skip, etc.) carry the recorder's guild ("in a guild"); passing that on makes the
