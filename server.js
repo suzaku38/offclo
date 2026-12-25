@@ -499,7 +499,8 @@ app.all('/v1/user/authenticate_player_account', (req, res) => {
     res.json(titleInfo);
 });
 
-app.all('/v1/payment/get_payment_info', (req, res) => {
+// Both payment endpoints can return the same balance snapshot (capture 0129/0130).
+app.all(['/v1/payment/get_payment_info', '/v1/payment/update_free_currency'], (req, res) => {
     const titleInfo = {
     "result": {
         "xgHttpStatus": 205,
@@ -517,10 +518,6 @@ app.all('/v1/payment/get_payment_info', (req, res) => {
     res.json(titleInfo);
 });
 
-app.all('/v1/payment/update_free_currency', (req, res) => {
-    const titleInfo = {"result":[]};
-    res.json(titleInfo);
-});
 
 app.all('/v1/privacy_policy/get_version', (req, res) => {
     const titleInfo = {    "result": {
@@ -571,11 +568,11 @@ app.post('/v1/friend/send_friend_coin', emptyResult);
 app.post('/v1/chat/fetch_messages', (req, res) => res.json({ result: { messages: [], errorMessage: null } })); // Chat is not implemented (0 messages)
 
 // Notices and banners are sometimes fetched directly by the game, so respond directly as well as via makeRequest
-app.get('/v1/announcement/get_all/:platform', (req, res) => {
-    res.type('application/json').send(platformData('announcement', req.params.platform));
+app.get('/v1/announcement/get_all/:platform?', (req, res) => {
+    res.type('application/json').send(platformData('announcement', req.params.platform || 'pcr'));
 });
-app.get('/v1/pc_under_banner/get_all/:platform', (req, res) => {
-    res.type('application/json').send(platformData('pc_under_banner', req.params.platform));
+app.get('/v1/pc_under_banner/get_all/:platform?', (req, res) => {
+    res.type('application/json').send(platformData('pc_under_banner', req.params.platform || 'pcr'));
 });
 
 // Gacha rates (detail screen). Real-server responses are saved together in files under data/ as { firstTableId: response JSON }
@@ -627,6 +624,7 @@ require('./lib/oracle_liberator')(app);
 // Legeroku (board game)
 require('./lib/board_game')(app);
 // Quests (start, win, end, skip. Stamina, rewards, exp, clear counts)
+require('./lib/abyssal_maze')(app);
 require('./lib/quest')(app);
 // Login bonuses, presents, stamina recovery
 require('./lib/present')(app);
@@ -634,6 +632,7 @@ require('./lib/present')(app);
 require('./lib/mission')(app);
 // Equipment/amulet enhancement and equipment limit break
 require('./lib/equipment')(app);
+require('./lib/enchant')(app);
 // Training board and memory book
 require('./lib/training')(app);
 // Formation presets
@@ -658,7 +657,7 @@ app.all('/v1/tutorial/skip', (req, res) => {
 
     // Check that the file exists
     if (!fs.existsSync(jsonPath)) {
-        return res.status(404).json({ error: 'File not found' });
+        return require('./lib/api_fallback').reply(req, res, 'missing template');
     }
 
     try {
@@ -707,7 +706,7 @@ app.all('/v1/user/update_user_data', (req, res) => {
 
     // Check that the file exists
     if (!fs.existsSync(jsonPath)) {
-        return res.status(404).json({ error: 'File not found' });
+        return require('./lib/api_fallback').reply(req, res, 'missing template');
     }
 
     try {
@@ -1257,7 +1256,7 @@ app.all('/v1/user/load_mypage_data', (req, res) => {
     }
     const jsonPath = path.join(__dirname, 'public', 'v1', 'user', 'load_mypage_data.json');
     if (!fs.existsSync(jsonPath)) {
-        return res.status(404).json({ error: 'File not found' });
+        return require('./lib/api_fallback').reply(req, res, 'missing template');
     }
 
     try {
@@ -1283,6 +1282,9 @@ app.all('/v1/login_bonus/receive', (req, res) => {
     "result": {}};
     res.json(titleInfo);
 });
+
+// Register after all real handlers so future APIs automatically take priority.
+require('./lib/api_fallback').register(app);
 
 // Accept connections from this PC only. With "lan": true in data/config.json, other devices on the network
 // (playing from a phone) can connect too. Restart the server after changing it

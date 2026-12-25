@@ -1,0 +1,215 @@
+// Run from the repository root with node tools/test_server_regressions.js.
+// Keep all writes to player state in a unique temporary save.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'offclo-test-'));
+process.env.USER_STATE_FILE = path.join(dir, 'test.json');
+const state = require('../lib/state');
+const inventory = require('../lib/inventory');
+const gacha = require('../lib/gacha');
+const classes = require('../lib/classup');
+const config = require('../lib/config');
+const https = require('node:https');
+const http = require('node:http');
+let server;
+async function run() {
+    // Use the real Express handlers on an ephemeral loopback port.
+    const create = https.createServer;
+    https.createServer = (_, app) => {
+        server = http.createServer(app);
+        server.listen = () => http.Server.prototype.listen.call(server, 0, '127.0.0.1');
+        return server;
+    };
+    try { require('../server'); } finally { https.createServer = create; }
+    await require('node:events').once(server, 'listening');
+    async function post(endpoint, body = {}, platform = 'pcr') {
+        const res = await fetch('http://127.0.0.1:' + server.address().port + '/v1/' + endpoint, {
+            method: 'POST', headers: { platform, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        assert.equal(res.status, 200, JSON.stringify(data.error));
+        return data.result;
+    }
+    state.reset();
+    const id = 'Ch017400101';
+    const { character, skills } = gacha.makeCharacter(id);
+    state.load().mainCharacters.push(character);
+    state.load().skillRows.push(...skills);
+    state.save();
+    assert.equal(character.skill_cost_limit, 5);
+    const supportCharacterMasterId = gacha.userResult().CharacterList.supportCharacterList[0].master_character_id;
+    await post('character/link', { mainCharacterMasterId: id, supportCharacterMasterId });
+    for (let level = 1; level <= 4; level++) {
+        classes.topUp(id);
+        const row = (await post('class_up/level_up', { master_character_id: id }, level % 2 ? 'pcr' : 'dgs')).main_character;
+        assert.equal(row.class_level, level);
+        assert.equal(row.skill_cost_limit, 6);
+        assert.equal(classes.apply(row).skill_cost_limit, 6);
+        const loaded = (await post('user/load_user_data')).CharacterList.mainCharacterList.find(c => c.master_character_id === id);
+        for (const k of ['skill_cost_limit','class_level','StatusList','AdditionalStatus','TotalBattlePower']) assert.deepEqual(row[k], loaded[k]);
+    }
+    for (const item of classes.backInfo(id).cost) require('../lib/engage').setItemAmount(item.id, item.amount);
+    const back = (await post('class_up/level_down', { master_character_id: id })).main_character;
+    assert.equal(back.class_level, 3);
+    assert.equal(back.skill_cost_limit, 6);
+    const unlink = await post('character/link', { supportCharacterMasterId });
+    assert.deepEqual(unlink.linkedMainCharacter.StatusList, back.StatusList);
+    const sup = gacha.userResult().CharacterList.supportCharacterList[0];
+    state.load().classLevels[sup.master_character_id] = 1;
+    assert.equal(classes.apply(sup).skill_cost_limit, undefined);
+    state.save();
+    for (const paid of [true, false]) {
+        const get = config.get;
+        config.get = key => key === 'gemsAsPaid' ? paid : get(key);
+        inventory.setStones(300);
+        await post('payment/get_payment_info');
+        inventory.add('Item_Stone_Free', 50);
+        for (const ep of ['payment/update_free_currency','user/load_simple_user_data','payment/get_payment_info']) {
+            const result = await post(ep, {}, paid ? 'dgs' : 'pcr');
+            assert.equal(result.paidStoneBalance, paid ? 350 : 0);
+            assert.equal(result.freeStoneBalance, paid ? 0 : 350);
+        }
+        config.get = get;
+    }
+    const invasion = () => post('quest/get_invasion').then(r => r.InvasionQuestSlot);
+    assert.deepEqual(await invasion(), []);
+    state.load().questClears = { Main_013_01_m: { TotalClearCount: 1 } };
+    state.save();
+    const first = await invasion();
+    assert.equal(first.length, 1);
+    assert.deepEqual(await invasion(), first);
+    inventory.setStamina(500);
+    const skip = await post('quest/skip', {questId:'Sub_01_01_Normal_b', skipCount: 10});
+    assert.equal(skip.InvasionQuestSlot.length, 2);
+    assert.deepEqual(await invasion(), skip.InvasionQuestSlot);
+    const level50 = slot => require('../lib/shop').readTable('Quest/InvasionQuest.csv').find(q =>
+        +q.QuestType === slot.InvasionQuestType && +q.InvasionQuestSubGroup === slot.SubGroupNumber && +q.RecommendLevel === 50).QuestId;
+    const battle = { questId: level50(first[0]) };
+    const other = skip.InvasionQuestSlot.slice(1);
+    await post('quest/start', battle);
+    const win = await post('battle/win', battle);
+    assert.deepEqual(win.InvasionQuestSlot, other);
+    assert.deepEqual(await invasion(), other);
+    assert.equal(state.load().invasion.spent, 110);
+    const otherQuest = {questId: level50(other[0])};
+    await post('quest/start', otherQuest);
+    await post('battle/fail', otherQuest);
+    assert.deepEqual(await invasion(), other);
+    const skipped = await post('quest/skip', { ...otherQuest, skipCount: 1 });
+    assert.deepEqual(skipped.InvasionQuestSlot, []);
+    assert.deepEqual(await invasion(), []);
+
+    assert.equal(state.load().questStamina, null);
+    const slots = require('../lib/invasion').slots;
+    const now = Date.UTC(2027, 0, 1, 15) / 1000;
+    assert.equal(slots(99, now).length, 1);
+    assert.equal(slots(201, now).length, 4);
+    assert.equal(slots(300, now).length, 4);
+    const later = slots(0, now + 43200);
+    assert.equal(later.length, 1);
+    assert.equal(later[0].VisibleEndTime, now + 86400);
+    const params = { master_abyssal_maze_id: 'AbyssalMaze_0012', master_season_id: 'Season_12_01', preset_master_id: 'maze_test' };
+    const maze = (name, extra = {}) => post('abyssal_maze/' + name, { ...params, ...extra }, 'dgs');
+    const ranking = (platform = 'pcr') => post('ranking/load_abyssal_maze_ranking_data',
+        {master_abyssal_maze_id: params.master_abyssal_maze_id}, platform);
+    const empty = await ranking();
+    assert.equal(empty.length, 8);
+    assert.ok(empty.every(x => x.self_ranking.rank === 0 && x.ranking_list.length === 0));
+    const initial = await maze('update');
+    assert.equal(initial.abyssal_maze_selectable_door_list.length, 3);
+    assert.deepEqual(await maze('update'), initial);
+    assert.equal((await maze('select_preset')).abyssal_maze.selected_preset, true);
+    const hp = [{ is_main: true, master_character_id: id, remaining_hp_ratio: 0.75 }];
+    for (let i = 1; i <= 10; i++) {
+        const d = (await maze('update')).abyssal_maze_selectable_door_list[i % 3];
+        const selected = await maze('select_door', {door_id: d.door_id});
+        const e = selected.abyssal_maze_selectable_effect_list[0];
+        assert.equal(e.abyssal_maze_selectable_door_id, d.door_id);
+        await maze('select_effect', {effect_id: e.effect_id});
+        const saved = await maze('update');
+        assert.deepEqual(saved.abyssal_maze_selected_effect, e);
+        const request = { questId: d.master_quest_id, abyssalMazeId: params.master_abyssal_maze_id,
+            seasonId: params.master_season_id, abyssalMazeBattleCategoryId: d.master_battle_category_id, remainingHpList: hp };
+        await post('quest/start', request);
+        const result = await post('battle/win', request);
+        assert.equal(result.abyssal_maze.now_position, i + 1);
+        assert.deepEqual(result.challenge_character_list, hp);
+        assert.equal(result.abyssal_maze_cleared_battle_list.length, i);
+        assert.deepEqual(result.abyssal_maze_selectable_door_list, (await maze('update')).abyssal_maze_selectable_door_list);
+    }
+    const reset = await maze('reset');
+    assert.equal(reset.abyssal_maze.now_position, 1);
+    assert.equal(reset.abyssal_maze.highest_position, 10);
+    assert.deepEqual(reset.challenge_character_list, []);
+    const scores = await ranking();
+    assert.deepEqual(scores, await ranking('dgs'));
+    assert.equal(scores.find(x => x.schedule_id === 88).self_ranking.rank_value, 10);
+    assert.equal(scores.filter(x => x.ranking_list.length).length, 1);
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const before = fs.readFileSync(process.env.USER_STATE_FILE, 'utf8');
+    const missing = Object.keys(require('../lib/api_fallback').missing);
+    assert.equal(missing.length, 30);
+    for (const platform of ['pcr', 'dgs']) {
+        for (const key of [...missing, 'future/not_registered']) {
+            for (const method of ['GET', 'POST']) {
+                const response = await fetch(base + '/v1/' + key + '?event_id=1', { method, headers: { platform } });
+                assert.equal(response.status, 200, key);
+                assert.equal(response.headers.get('x-offclo-dummy'), key.startsWith('future/') ? 'generic' : 'known', key);
+                const { result } = await response.json();
+                assert.ok(result && typeof result === 'object', key);
+                if (key === 'friend/get_friend_list') assert.deepEqual(result.friend_list, []);
+                if (key === 'payment/update_purchasing') assert.equal(result.freeStoneBalance + result.paidStoneBalance, inventory.stones());
+            }
+        }
+    }
+    assert.equal((await post('gacha/roll', { gachaId: 'Missing_Test_Id' })).isGachaPeriod, false);
+    assert.equal(fs.readFileSync(process.env.USER_STATE_FILE, 'utf8'), before);
+    for (const url of ['/v1/missing.png', '/not-an-api', '/pcr/missing.png']) {
+        assert.equal((await fetch(base + url)).status, 404, url);
+    }
+    assert.equal((await fetch(base + '/admin/api/test', {method: 'POST', headers: {origin: 'https://invalid.example'}})).status, 403);
+    for (const url of ['announcement/get_all', 'pc_under_banner/get_all', 'master/load_master_data']) {
+        const r = await fetch(base + '/v1/' + url);
+        assert.equal(r.status, 200, url);
+        assert.equal(r.headers.get('x-offclo-dummy'), null, url);
+        await r.arrayBuffer();
+    }
+    // Inject sendFile failures only in this process, without altering real files or permissions.
+    const stat = fs.stat;
+    try {
+        for (const code of ['ENOENT', 'EACCES']) {
+            fs.stat = (filename, ...args) => {
+                if (!String(filename).endsWith('receive_one_time_operation.json')) return stat(filename, ...args);
+                process.nextTick(args.at(-1), Object.assign(new Error(code), { code, status: code === 'EACCES' ? 403 : 404 }));
+            };
+            const r = await fetch(base + '/v1/user/receive_one_time_operation', {method: 'POST'});
+            assert.equal(r.status, 200);
+            assert.equal(r.headers.get('x-offclo-dummy'), 'known');
+            assert.deepEqual((await r.json()).result.CharacterList.mainCharacterList, []);
+        }
+    } finally { fs.stat = stat; }
+    const gear = require('../lib/character_items').equipmentRows()[0];
+    const book = 'Item_Material_Enchant_R_01';
+    const engage = require('../lib/engage');
+    engage.setItemAmount(book, 5);
+    engage.setItemAmount('Item_Currency_Gold', 1000000);
+    const equipment = { targetEquipmentUserId: gear.Id, enchantItemMasterId: book };
+    const preview = await post('baggage/enchantEquipmentStart', equipment);
+    assert.ok(preview.targetEquipment.previewEnchantId);
+    const fixed = await post('baggage/enchantEquipmentFix', equipment);
+    assert.equal(fixed.targetEquipment.currentEnchantId, preview.targetEquipment.previewEnchantId);
+    const bulk = await post('baggage/enchant_equipment_start_bulk', {
+        target_equipment_user_id: gear.Id, enchant_item_master_id: book, enchant_count: 1, lock_slot_numbers: [], wish_type_list: []
+    });
+    assert.equal(bulk.enchant_count, 1);
+    assert.equal(inventory.amount(book), 3);
+    console.log('Regression checks passed');
+}
+run().then(() => finish(0), e => { console.error(e); finish(1); });
+function finish(code) {
+    if (server) server.close();
+    fs.rmSync(process.env.USER_STATE_FILE, { force: true });
+    fs.rmdirSync(dir);
+    process.exit(code);
+}
