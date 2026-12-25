@@ -698,6 +698,7 @@ app.all('/v1/user/update_user_data', (req, res) => {
         // Stars and trials saved from battle/win (lib/quest.js)
         if (data.result) {
             const quest = require('./lib/quest');
+            data.result.InvasionQuestSlot = quest.invasion();
             data.result.achievementList = quest.achievementList();
             data.result.trialList = quest.trialList();
         }
