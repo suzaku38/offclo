@@ -99,7 +99,13 @@ async function run() {
     assert.deepEqual((await post('user/update_user_data', {}, 'dgs')).InvasionQuestSlot, first);
     assert.deepEqual(await invasion(), first);
     inventory.setStamina(500);
+    const guildCoin = 'Item_Currency_Guild';
+    const coinsBefore = inventory.amount(guildCoin);
     const skip = await post('quest/skip', {questId:'Sub_01_01_Normal_b', skipCount: 10});
+    const spent = 10 * quest.questOf('Sub_01_01_Normal_b').ConsumeStamina;
+    assert.equal(inventory.amount(guildCoin), coinsBefore + spent);
+    assert.equal(skip.player_all_asset.AllItemList.find(x => x.master_item_id === guildCoin).amount, coinsBefore + spent);
+    assert.equal(skip.quest_result_temp.event_ticket_drop_list[0].amount, spent * 4);
     assert.equal(skip.InvasionQuestSlot.length, 2);
     assert.deepEqual(await invasion(), skip.InvasionQuestSlot);
     const level50 = slot => require('../lib/shop').readTable('Quest/InvasionQuest.csv').find(q =>
@@ -218,11 +224,57 @@ async function run() {
     assert.ok(preview.targetEquipment.previewEnchantId);
     const fixed = await post('baggage/enchantEquipmentFix', equipment);
     assert.equal(fixed.targetEquipment.currentEnchantId, preview.targetEquipment.previewEnchantId);
+    const assertLocked = (result, i) => {
+        const prev = fixed.targetEquipment.enchantList[i];
+        const next = result.targetEquipment.enchantList[i];
+        assert.ok(prev.currentType);
+        assert.deepEqual([next.alterType, next.alterValue, next.alterMaxValue], [prev.currentType, prev.currentValue, prev.currentMaxValue]);
+    };
+    const single = await post('baggage/enchantEquipmentStart', { ...equipment, lock_slot_numbers: [1, 3] }, 'dgs');
+    assertLocked(single, 0);
+    assertLocked(single, 2);
     const bulk = await post('baggage/enchant_equipment_start_bulk', {
-        target_equipment_user_id: gear.Id, enchant_item_master_id: book, enchant_count: 1, lock_slot_numbers: [], wish_type_list: []
+        target_equipment_user_id: gear.Id, enchant_item_master_id: book, enchant_count: 1, lock_slot_numbers: [2], wish_type_list: []
     });
     assert.equal(bulk.enchant_count, 1);
-    assert.equal(inventory.amount(book), 3);
+    assertLocked(bulk, 1);
+    assert.equal(inventory.amount(book), 2);
+
+    const ticket = 'Item_Re_EventTicket';
+    const reprint = { questId: 'Eve_01_boss_51' };
+    const balance = r => r.player_all_asset.AllItemList.find(x => x.master_item_id === ticket).amount;
+    engage.setItemAmount(ticket, 1030);
+    await post('quest/start', reprint, 'dgs');
+    const clear = await post('battle/win', reprint, 'dgs');
+    assert.equal(balance(clear), 830);
+    assert.equal(balance({player_all_asset: clear.items}), 830);
+    const once = await post('quest/skip', { ...reprint, skipCount: 0, isBulkSkip: false });
+    assert.equal(balance(once), 630);
+    const all = await post('quest/skip', { ...reprint, skipCount: 0, isBulkSkip: true }, 'dgs');
+    assert.equal(balance(all), 30);
+    assert.equal(all.userQuest.TotalClearCount - once.userQuest.TotalClearCount, 3);
+    assert.equal(inventory.amount(ticket), 30);
+    assert.deepEqual(all.quest_result_temp.event_ticket_drop_list, []);
+    assert.ok(!all.quest_result_temp.normal_drop_list.some(x => x.master_id === guildCoin));
+    for (const endpoint of ['quest/start', 'quest/skip']) {
+        const denied = await fetch(base + '/v1/' + endpoint, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...reprint, isBulkSkip: true, skipCount: 0 })
+        });
+        assert.equal(denied.status, 400);
+        assert.equal(inventory.amount(ticket), 30);
+        assert.equal(quest.userQuest(reprint.questId).TotalClearCount, all.userQuest.TotalClearCount);
+    }
+    const expensive = require('../lib/shop').readTable('Quest/EventQuest.csv').find(x => Number(x.ConsumeReEventTicket) === 400);
+    engage.setItemAmount(ticket, 899);
+    const capped = await post('quest/skip', { questId: expensive.QuestId, skipCount: 3, isBulkSkip: false });
+    assert.equal(balance(capped), 99);
+    assert.equal(capped.userQuest.DailySkipCount, 2);
+    const normal = 'Sub_01_01_Normal_b';
+    const free = quest.rollRewards(normal, { freeSkip: true }).lists;
+    assert.deepEqual(free.event_ticket_drop_list, []);
+    assert.ok(!free.normal_drop_list.some(x => x.master_id === guildCoin));
+    assert.equal(quest.rollRewards(normal).lists.event_ticket_drop_list[0].amount, 4 * quest.questOf(normal).ConsumeStamina);
     console.log('Regression checks passed');
 }
 run().then(() => finish(0), e => { console.error(e); finish(1); });
