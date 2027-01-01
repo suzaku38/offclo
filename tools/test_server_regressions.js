@@ -242,15 +242,21 @@ async function run() {
 
     const ticket = 'Item_Re_EventTicket';
     const reprint = { questId: 'Eve_01_boss_51' };
+    const coin = 'Item_Currency_ScoreAttackCoin';
+    const coinDrop = r => r.quest_result_temp.normal_drop_list.find(x => x.master_id === coin).amount;
+    const initialCoins = inventory.amount(coin);
     const balance = r => r.player_all_asset.AllItemList.find(x => x.master_item_id === ticket).amount;
     engage.setItemAmount(ticket, 1030);
     await post('quest/start', reprint, 'dgs');
     const clear = await post('battle/win', reprint, 'dgs');
+    assert.equal(coinDrop(clear), 50);
     assert.equal(balance(clear), 830);
     assert.equal(balance({player_all_asset: clear.items}), 830);
     const once = await post('quest/skip', { ...reprint, skipCount: 0, isBulkSkip: false });
     assert.equal(balance(once), 630);
     const all = await post('quest/skip', { ...reprint, skipCount: 0, isBulkSkip: true }, 'dgs');
+    assert.equal(coinDrop(once), 50);
+    assert.equal(coinDrop(all), 150);
     assert.equal(balance(all), 30);
     assert.equal(all.userQuest.TotalClearCount - once.userQuest.TotalClearCount, 3);
     assert.equal(inventory.amount(ticket), 30);
@@ -275,6 +281,31 @@ async function run() {
     assert.deepEqual(free.event_ticket_drop_list, []);
     assert.ok(!free.normal_drop_list.some(x => x.master_id === guildCoin));
     assert.equal(quest.rollRewards(normal).lists.event_ticket_drop_list[0].amount, 4 * quest.questOf(normal).ConsumeStamina);
+    assert.equal(coinDrop(capped), 200);
+    assert.equal(inventory.amount(coin), initialCoins + 450);
+    assert.ok(!quest.rollRewards(normal).lists.normal_drop_list.some(x => x.master_id === coin));
+
+    const sr = 'Item_Tool_Stamina_SR';
+    const rankModule = require('../lib/master_rank');
+    const originalRank = rankModule.rank;
+    try {
+        const day = Math.floor((Date.now() / 1000 + 9 * 3600) / 86400);
+        for (const [rank, extra, gap] of [[0,0,1],[1,2,1],[5,4,1],[10,7,1],[15,9,1],[20,12,35]]) {
+            state.reset();
+            rankModule.rank = () => rank;
+            state.load().masterRankBonusDay = day - gap;
+            state.save();
+            await post('login_bonus/receive', {}, 'dgs');
+            await post('login_bonus/receive');
+            const gifts = (await post('present/list')).presentList;
+            const bottles = gifts.filter(p => p.masterContentId === sr);
+            assert.deepEqual(bottles.map(p => p.amount), extra ? [2,extra * Math.min(30,gap)] : [2]);
+            if (rank) assert.equal(gifts.find(p => p.masterContentId === 'Item_Tool_Stamina_R').amount, rank * Math.min(30,gap));
+            const before = inventory.amount(sr);
+            await post('present/receive', {presentIdList: bottles.map(p => p.id)});
+            assert.equal(inventory.amount(sr), before + 2 + extra * Math.min(30,gap));
+        }
+    } finally { rankModule.rank = originalRank; }
     console.log('Regression checks passed');
 }
 run().then(() => finish(0), e => { console.error(e); finish(1); });
