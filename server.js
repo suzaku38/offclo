@@ -72,6 +72,7 @@ app.use('/v1', (req, res, next) => {
 });
 app.use(compression());
 app.use(express.json());
+app.use('/v1', require('./lib/state').requestScope);
 // Report the gem balance as paid gems so goods priced in paid gems can be bought (lib/gem_balance.js, "gemsAsPaid")
 require('./lib/gem_balance').attach(app);
 
@@ -91,9 +92,15 @@ app.use('/v1', (req, res, next) => {
         return false;
     };
     const json = res.json.bind(res);
-    res.json = (o) => { blank(o); return json(o); };
+    let sendingJson = false;
+    res.json = (o) => {
+        blank(o);
+        sendingJson = true;
+        try { return json(o); } finally { sendingJson = false; }
+    };
     const send = res.send.bind(res);
     res.send = (b) => {
+        if (sendingJson) return send(b);
         const text = Buffer.isBuffer(b) ? b.toString('utf8') : b;
         if (typeof text === 'string' && text.includes('"guild_internal_data"')) {
             try {
