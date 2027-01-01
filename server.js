@@ -590,6 +590,8 @@ function serveByFirstTableId(fileName) {
     let cache = null;
     return (req, res) => {
         const id = String(req.query.firstTableId || '');
+        if (fileName === 'gacha_providing.json' && id === require('./lib/collab_gacha').table)
+            return res.json(require('./lib/gacha').collabRates());
         if (cache === null) {
             const file = path.join(__dirname, 'data', fileName);
             cache = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) : {};

@@ -306,6 +306,62 @@ async function run() {
             assert.equal(inventory.amount(sr), before + 2 + extra * Math.min(30,gap));
         }
     } finally { rankModule.rank = originalRank; }
+    const collab = require('../lib/collab_gacha');
+    const getConfig = config.get;
+    const getMaster = async (path, platform) => {
+        const response = await fetch(base + '/v1/master/' + path, { headers: {platform} });
+        assert.equal(response.status, 200);
+        return (await response.json()).result.master_gacha;
+    };
+    let buttonId;
+    try {
+        for (const [lang, platform] of [['ja','pcr'], ['en','dgs']]) {
+            config.get = k => k === 'language' ? lang : getConfig(k);
+            const data = await getMaster('load_master_data', platform);
+            const groups = data.gacha_group.filter(x => x.gacha_group_id === collab.group);
+            assert.equal(groups.length, 1);
+            assert.ok(groups[0].is_free && groups[0].max_roll_number >= 999999);
+            assert.ok(data.gacha_group.some(x => x.gacha_group_id === 'Sp00039'));
+            assert.equal(data.gacha_base_info.find(x => x.gacha_id === collab.gacha).first_table_id, collab.table);
+            assert.equal(data.gacha_group_setting.find(x => x.gacha_group_id === collab.group).gacha_id, collab.gacha);
+            buttonId = data.gacha_detail_info.find(x => x.gacha_id === collab.gacha).button_setting;
+            assert.equal(data.gacha_button_setting.find(x => x.button_id === buttonId).roll_number, 10);
+        }
+    } finally { config.get = getConfig; }
+    const rates = async id => (await getMaster('load_gacha_providing_ratio_master_data?firstTableId=' + id, 'dgs')).providing_ratio_item;
+    const original = new Set((await rates(collab.source)).map(x => x.item_format.master_id));
+    const pool = await rates(collab.table);
+    const extra = pool.filter(x => !original.has(x.item_format.master_id));
+    assert.equal(original.size, 346);
+    assert.equal(extra.length, 34);
+    assert.equal(new Set(pool.map(x => x.item_format.master_id)).size, 380);
+    const units = rows => rows.reduce((sum,x) => sum + Math.round(+x.providing_ratio * 100000), 0);
+    assert.equal(units(pool), 10000000);
+    for (const kind of [31,32]) assert.equal(units(pool.filter(x => x.gacha_display_parts_type === kind)), 1500000);
+    const chars = require('../lib/shop').readTable('Character/Character.csv');
+    for (const row of extra) {
+        const id = row.item_format.master_id;
+        assert.equal(chars.find(c => c.CharacterID === id).Rarity, '4');
+        assert.equal(gacha.makeCharacter(id).isMain, row.gacha_display_parts_type === 31);
+    }
+    const ticketId = 'Item_Ticket_Gacha_R10_420';
+    await post('user/load_user_data');
+    const tickets = inventory.amount(ticketId);
+    const rng = Math.random;
+    try {
+        for (const entry of [extra[0],extra.at(-1),pool[0]]) {
+            const index = pool.indexOf(entry);
+            const sample = (units(pool.slice(0, index)) + units([entry]) / 2) / 10000000;
+            Math.random = () => sample;
+            const r = await post('gacha/roll', {gachaGroupId:collab.group, gachaId:collab.gacha, buttonId, appearNumber:1}, 'dgs');
+            const pulls = r.GachaEmisions.GachaEmissions;
+            assert.equal(pulls.length, 10);
+            assert.equal(pulls[0].ItemId, entry.item_format.master_id);
+            assert.ok(pulls.some(p => pool.some(x => x.item_format.master_id === p.ItemId && x.gacha_display_parts_type >= 31)));
+            assert.equal(inventory.amount(ticketId), tickets);
+            assert.equal(r.UserAssetGachaGroupList.find(x => x.gachaGroupId === collab.group).gachaList[0].buttonList[0].totalCount, 0);
+        }
+    } finally { Math.random = rng; }
     console.log('Regression checks passed');
 }
 run().then(() => finish(0), e => { console.error(e); finish(1); });

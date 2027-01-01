@@ -17,6 +17,7 @@ It answers the game client's API calls locally, so you can keep playing on your 
 - Main quests: read the story and play the battles
 - Daily quests (including skip)
 - Gacha (draw rates follow the original rate tables)
+- **Free + Collab** is a separate unlimited free 10-pull with the original 346 characters plus 34 collaboration SSR characters and costume variants. It keeps the 30% base SSR rate and guarantees at least one SSR per 10-pull. Collaboration characters are not guaranteed.
 - Free gacha: a free 10-pull gacha with 1 guaranteed SSR, unlimited and with no cost, based on the giveaway gacha held before the service ended. Characters from collaborations are not included. SSR rate is 30% (15% Main + 15% Support), 3x the original free gacha
 - Character stories
 - Equipment enhancement (level up, limit break, enchant) and amulets (enhancement, limit break, synthesis)
