@@ -320,6 +320,7 @@ async function run() {
             const data = await getMaster('load_master_data', platform);
             const groups = data.gacha_group.filter(x => x.gacha_group_id === collab.group);
             assert.equal(groups.length, 1);
+            assert.equal(groups[0].gacha_tab_name === 'Free + Collab', lang === 'en');
             assert.ok(groups[0].is_free && groups[0].max_roll_number >= 999999);
             assert.ok(data.gacha_group.some(x => x.gacha_group_id === 'Sp00039'));
             assert.equal(data.gacha_base_info.find(x => x.gacha_id === collab.gacha).first_table_id, collab.table);
