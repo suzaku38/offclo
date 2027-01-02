@@ -52,7 +52,16 @@ from asset_root import MASTER_ZIP_DIR  # noqa: E402  (assets.masterZip in data/c
 FILES = MASTER_ZIP_DIR
 CONFIG = os.path.join(ROOT, 'data', 'config.json')
 LANG_MAP = os.path.join(ROOT, 'data', 'lang_masters.json')
-PASSWORD = 'ajR%Lv3x-_6W$c@E'
+def master_password():
+    password = os.environ.get('OFFCLO_MASTER_PASSWORD')
+    if password:
+        return password
+    path = os.path.join(ROOT, 'data', '_private_original', 'master_zip_password.txt')
+    if os.path.isfile(path):
+        with open(path, encoding='utf-8-sig') as f:
+            return f.read().rstrip('\r\n')
+    raise SystemExit('Set OFFCLO_MASTER_PASSWORD or see TRANSLATIONS.md for local setup.')
+
 SEVENZIP = r'C:\Program Files\7-Zip\7z.exe'
 # Language -> folder with the overseas master data (zip). If there are several zips, use the one with the newest contents
 # (en_master: extracted from captures (HAR) of the English client. master-en.legeclo.johren.games/<GUID>.zip)
@@ -296,7 +305,9 @@ def apply_extra(text, extra):
                 if c.startswith('_') or c not in ix or not isinstance(v, str) or not v.strip() or has_ja(v):
                     continue
                 i = ix[c]
-                if i < len(nf) and has_ja(nf[i]):
+                # Optional exact-source guard for manual corrections to existing English.
+                expected = row.get('_expected', {})
+                if i < len(nf) and (nf[i] == expected[c] if c in expected else has_ja(nf[i])):
                     nf[i] = v
                     changed = True
                     cnt += 1
@@ -305,6 +316,14 @@ def apply_extra(text, extra):
                 continue
         out.append(raw)
     return ('\n'.join(out) if cnt else None), cnt
+
+
+# The overseas master contains a chatbot reply in three swimsuit Gabriel lines.
+GABRIEL_LINES = {
+    'chs_gabriel_mizugi_0001': "Ta-da! Here's your little sister in her swimsuit, Big Brother! Feel like going to the beach with Gab now? I'd love to see you in your swimsuit too... Hehehe.",
+    'chs_gabriel_mizugi_0009': 'With this outfit, I can finally try that one thing. Cover myself in chocolate and say, "Eat me..." A life-sized chocolate little sister... Want one, Big Brother? I hope you\'ll enjoy every last bite... Hehehe.',
+    'chs_gabriel_mizugi_0020': "You really can't get enough of your little sister in a swimsuit, Big Brother. I can always feel your burning gaze on me, you know? At this rate, I might get heatstroke... I guess you\'ll have to nurse me back to health in bed.",
+}
 
 
 def fit_voice(text, cols, limit):
@@ -317,6 +336,8 @@ def fit_voice(text, cols, limit):
         nf = list(f)
         for i in ci:
             v = nf[i] if i < len(nf) else ''
+            if v == "I'm still learning and can't help with that. Do you need help with anything else?" and f[1] == 'Ch009404101' and f[8] in GABRIEL_LINES:
+                nf[i] = v = GABRIEL_LINES[f[8]]
             if len(v) > limit and not has_ja(v) and not v.startswith('<size'):
                 nf[i] = '<size=%d%%>' % max(60, int(100 * (limit / len(v)) ** 0.5)) + v
                 cnt += 1
@@ -350,7 +371,7 @@ def source_guid():
 
 def open_zip(p):
     z = zipfile.ZipFile(p)
-    z.setpassword(PASSWORD.encode())
+    z.setpassword(master_password().encode())
     return z
 
 
@@ -457,7 +478,7 @@ def main(argv):
         listfile = os.path.join(tmp, '_list.txt')
         with open(listfile, 'w', encoding='utf-8') as f:
             f.write('\n'.join(changed.keys()))
-        r = subprocess.run([SEVENZIP, 'u', '-tzip', '-mem=ZipCrypto', '-p' + PASSWORD, '-mcu=on', '-scsUTF-8', new_zip, '@' + listfile],
+        r = subprocess.run([SEVENZIP, 'u', '-tzip', '-mem=ZipCrypto', '-p' + master_password(), '-mcu=on', '-scsUTF-8', new_zip, '@' + listfile],
                            cwd=tmp, capture_output=True, text=True, encoding='utf8', errors='replace')
         if r.returncode != 0:
             os.remove(new_zip)

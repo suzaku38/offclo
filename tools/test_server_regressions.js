@@ -127,6 +127,7 @@ async function run() {
 
     assert.equal(state.load().questStamina, null);
     const slots = require('../lib/invasion').slots;
+    delete state.load().invasion; // Isolate the fixed clock from real-time slots above.
     const now = Date.UTC(2027, 0, 1, 15) / 1000;
     assert.equal(slots(99, now).length, 1);
     assert.equal(slots(201, now).length, 4);
@@ -258,6 +259,13 @@ async function run() {
     assert.equal(coinDrop(once), 50);
     assert.equal(coinDrop(all), 150);
     assert.equal(balance(all), 30);
+    assert.deepEqual(once.WeeklySkipQuest, { MasterQuestGroupSetId: 'EVE_001', MasterQuestType: 12, WeeklySkipCount: 1 });
+    assert.deepEqual(all.WeeklySkipQuest, { ...once.WeeklySkipQuest, WeeklySkipCount: 4 });
+    const weekly = () => gacha.userResult().WeeklySkipQuestList.filter(r => r.MasterQuestGroupSetId === 'EVE_001');
+    assert.deepEqual(weekly().find(r => r.MasterQuestType === 12), all.WeeklySkipQuest);
+    assert.equal(weekly().find(r => r.MasterQuestType === 8).WeeklySkipCount, 0);
+    state.load().weeklySkips.week--;
+    assert.equal(weekly().find(r => r.MasterQuestType === 12).WeeklySkipCount, 0);
     assert.equal(all.userQuest.TotalClearCount - once.userQuest.TotalClearCount, 3);
     assert.equal(inventory.amount(ticket), 30);
     assert.deepEqual(all.quest_result_temp.event_ticket_drop_list, []);
@@ -363,6 +371,19 @@ async function run() {
             assert.equal(r.UserAssetGachaGroupList.find(x => x.gachaGroupId === collab.group).gachaList[0].buttonList[0].totalCount, 0);
         }
     } finally { Math.random = rng; }
+    state.reset();
+    const ids = ['BeginnerMission_Day_01_003', 'BeginnerMission_Day_01_002'];
+    state.load().missions = Object.fromEntries(ids.map(MissionId => [MissionId, { MissionId, MissionType: 3, IsAchieved: true, IsReceived: false, Progress: 1 }]));
+    const claim = async list => (await post('mission/receive_reward', { mission_type: 3, mission_id_list: list })).MissionProgressList.map(m => m.MissionId);
+    assert.deepEqual(await claim([ids[0]]), [ids[0]]);
+    assert.deepEqual(await claim([ids[0]]), []);
+    assert.equal(state.load().missions[ids[1]].IsReceived, false);
+    assert.ok((await claim([])).includes(ids[1]));
+    state.load().presents = [{ id: 1, message: 'マスターランク2のマスターランクボーナスです。' }];
+    try {
+        config.get = k => k === 'language' ? 'en' : getConfig(k);
+        assert.equal((await post('present/list')).presentList[0].message, 'Master Rank 2 bonus.');
+    } finally { config.get = getConfig; }
     console.log('Regression checks passed');
 }
 run().then(() => finish(0), e => { console.error(e); finish(1); });
